@@ -1,0 +1,58 @@
+{
+  "menjadors_socials.csv": {
+    "category": "food"
+  },
+  "serveis_socials.csv": {
+    "category": "info",
+    "category_filter": [
+      "Menjadors socials"
+    ],
+    "name_filter": [
+      "Acollida",
+      "sense Sostre",
+      "sense llar",
+      "Alberg",
+      "Menjador",
+      "Centre de Dia"
+    ],
+    "exclude_name": [
+      "gent gran"
+    ],
+    "category_rules": [
+      {
+        "category": "sleep",
+        "name_filter": [
+          "Alberg",
+          "Primera Acollida",
+          "Centre Residencial",
+          "Centre d'Acollida",
+          "Llar d'Acollida",
+          "Sostre d'Acollida",
+          "Centre Integral de Persones sense Sostre",
+          "Dispositius Socials d'Acollida"
+        ]
+      }
+    ]
+  },
+  "lavabos_publics.csv": {
+    "category": "toilet"
+  },
+  "refugis_climatics.csv": {
+    "category": "shelter"
+  },
+  "punts_wifi.csv": {
+    "category": "wifi"
+  },
+  "biblioteques.csv": {
+    "category": "rest",
+    "category_filter": [
+      "Biblioteques"
+    ],
+    "name_filter": [
+      "Biblioteca"
+    ]
+  },
+  "fonts_beure_2026.csv": {
+    "category": "water"
+  }
+}
