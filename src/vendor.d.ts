@@ -4,6 +4,7 @@ declare module 'opening_hours' {
   getState(date?:Date):boolean;
   getUnknown(date?:Date):boolean;
   getNextChange(date?:Date,limit?:Date):Date|undefined;
+  getOpenIntervals(from:Date,to:Date):[Date,Date,boolean,string|undefined][];
  }
 }
 declare module 'leaflet.markercluster';

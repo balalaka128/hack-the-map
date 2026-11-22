@@ -1,0 +1,8 @@
+address,lat,lon,geo_quality,note
+"c/ de Robador, 15",41.3798408,2.1706118,address,Nominatim 2026-11-22
+"c/ Joaquim Costa, 54",41.3832264,2.1651333,address,Nominatim 2026-11-22
+"Ronda Sant Pau, 43-45",41.3768572,2.1646507,address,Nominatim 2026-11-22
+"Avinguda del Carrilet, 3, edifici D",41.3646628,2.1318380,address,Nominatim 2026-11-22 · Ciutat de la Justícia · L’Hospitalet de Llobregat
+"Davant del Portal Nou, 2",41.3886643,2.1807295,approx_street,Nominatim 2026-11-22 · només el carrer
+"Davant del Portal Nou, s/n",41.3886643,2.1807295,approx_street,Nominatim 2026-11-22 · només el carrer
+"C/ Rera Sant Just, s/n",41.3828839,2.1783309,approx_street,Nominatim 2026-11-22 · Plaça de Sant Just

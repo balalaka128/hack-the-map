@@ -4,7 +4,9 @@ dist/
 __pycache__/
 .pytest_cache/
 data/cache/
-data/out/
+data/out/*
+!data/out/arrels_gaps.csv
+!data/out/first_days_report.md
 .env*
 .vercel/
 # This environment resolves cached test wheels from a temporary local wheelhouse.
