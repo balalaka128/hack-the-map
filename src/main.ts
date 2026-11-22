@@ -1,17 +1,19 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import 'leaflet.markercluster';
+import { mapPins } from './map-pins';
+import { weekTime, countGuide } from './week-time';
+import { createSheetView } from './sheet-view';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
 import { config, categoryFor, categoryForPlace, type Language } from './config';
 import { initialLanguage, languages, translate } from './i18n';
 import { parseData, parseValues, filterPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
-import { getHours, pickedDate } from './hours';
+import { getHours, placeHours, type HoursState } from './hours';
 import type { Place, Coordinate } from './types';
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
-let selected=new Set<string>();let limit=60;let picked=false;let userMarker:L.CircleMarker|undefined;
+let selected=new Set<string>();let limit=60;let userMarker:L.CircleMarker|undefined;
 let currentPlace:Place|null=null;let lastFocus:HTMLElement|null=null;let loadingId=0;
 let values=new Map<string,{value:number;label:string}>();let boundaries:L.GeoJSON|undefined;let boundaryData:GeoJSON.GeoJsonObject|undefined;
 const t=(key:string,values:Record<string,string|number>={})=>translate(language,key,values);
@@ -20,8 +22,8 @@ const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className='')=>
 const app=$('app');
 // Structure contains no source/user data. All visible UI text comes from dictionaries.
 app.innerHTML=`
- <header><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters">☷</button><select id="language" data-label="language"></select></div>
- <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label></div>
+ <header><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters">☷</button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
+ <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label><select id="language" data-label="language"></select></div>
  <section id="filters" hidden><div id="categories" class="categories"></div><div class="tools">
  <label><input id="pick" type="checkbox"><span data-i18n="pickTime"></span></label><div id="time-controls" hidden><select id="day" data-label="day"></select><input id="time" type="time" value="15:00" data-label="time"></div>
  <label><input id="districts" type="checkbox"><span data-i18n="districts"></span></label>
@@ -29,14 +31,17 @@ app.innerHTML=`
  <label class="file-button"><span data-i18n="districtValues"></span><input id="values-file" type="file" accept=".csv"></label>
  <button id="print" data-i18n="print"></button><button id="reset" data-i18n="reset"></button>
  </div></section></header>
- <main><div id="map" data-label="map"></div><button id="locate" class="locate" data-title="locate"><span aria-hidden="true">◎</span><span data-i18n="locate"></span></button>
+ <main><button id="week-button" data-i18n="timeButton" aria-expanded="false" aria-controls="week-bar"></button><div id="map" data-label="map"></div><button id="locate" class="locate" data-title="locate"><span aria-hidden="true">◎</span><span data-i18n="locate"></span></button>
  <section id="panel" class="panel"><div class="panel-heading"><button id="expand" data-label="expand" aria-expanded="false"><span class="handle" aria-hidden="true"></span><strong id="count" aria-live="polite"></strong></button></div><div id="list" class="list"></div><button id="more" data-i18n="more" hidden></button></section>
- <div id="legend" hidden></div></main>
+ <div id="legend" hidden></div></main><section id="week-bar" hidden></section>
  <div id="notice" role="status" hidden></div><div id="offline" role="status" hidden data-i18n="offline"></div>
  <div id="detail-backdrop" hidden><section id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1"><button id="detail-close" class="close" data-label="close">×</button><div id="detail-body"></div></section></div>
  <div id="drop" hidden data-i18n="drop"></div><section id="print-table"></section>`;
+$('sheet-button').onclick=()=>{ window.location.hash='sheet'; };
+const sheetView = createSheetView();
+const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
 for(const lang of languages){const o=node('option',lang.toUpperCase());o.value=lang;$('language').append(o);}
-$('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();render();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
+$('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
 function localize(){
  document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=t('search');
  for(const e of document.querySelectorAll<HTMLElement>('[data-i18n]'))e.textContent=t(e.dataset.i18n!);
@@ -56,60 +61,71 @@ function renderCategories(){
  const holder=$('categories');holder.replaceChildren();
  for(const c of config.categories){const b=node('button',`${c.icon} ${c.labels[language]}`,'chip');b.style.setProperty('--category',c.color);b.setAttribute('aria-pressed',String(selected.has(c.key)));b.onclick=()=>{selected.has(c.key)?selected.delete(c.key):selected.add(c.key);b.setAttribute('aria-pressed',String(selected.has(c.key)));limit=60;render();};holder.append(b);}
 }
-const map=L.map('map',{zoomControl:false,preferCanvas:true}).setView(config.center,config.zoom);
+const map=L.map('map',{zoomControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
 L.control.zoom({position:'bottomright',zoomInTitle:t('zoomIn'),zoomOutTitle:t('zoomOut')}).addTo(map);
 const tileOptions={attribution:config.tiles.attribution,maxZoom:19,detectRetina:false};
-const tiles=L.tileLayer(config.tiles.primary,tileOptions).addTo(map);let tileFailures=0,usingFallback=false;
+const tiles=L.tileLayer(config.tiles.primary,tileOptions);let tileFailures=0,usingFallback=false;
 tiles.on('tileerror',()=>{if(navigator.onLine&&!usingFallback&&++tileFailures>=3){usingFallback=true;map.attributionControl.removeAttribution(config.tiles.attribution);tiles.options.attribution=config.tiles.fallbackAttribution;map.attributionControl.addAttribution(config.tiles.fallbackAttribution);tiles.setUrl(config.tiles.fallback);}});
 tiles.on('tileload',()=>{tileFailures=0;});
-const markers=L.markerClusterGroup({
- disableClusteringAtZoom:17,
- maxClusterRadius:55,
- removeOutsideVisibleBounds:true,
- showCoverageOnHover:false,
- animate:false,
- iconCreateFunction:cluster=>L.divIcon({
-  html:node('span',String(cluster.getChildCount())),
-  className:'place-cluster',iconSize:[44,44],iconAnchor:[22,22]
- })
-}).addTo(map);
+const drawPins=mapPins(map,openPlace);
 localize();
 new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
 function notify(key:string,values:Record<string,string|number>={}){$('notice').textContent=t(key,values);$('notice').hidden=false;}
-function at(){return picked?pickedDate(Number($<HTMLSelectElement>('day').value),$<HTMLInputElement>('time').value||'15:00'):new Date();}
-function hoursBadge(p:Place,instant:Date){
- const status=getHours(p.properties.opening_hours,instant);if(!status.known)return null;
+const at = week.instant;
+function hoursBadge(p:Place,instant:Date,status=placeHours(p,instant,selected)){
+ if(!status.known || (week.picked && status.open && !status.next))return null;
  const time=status.next?new Intl.DateTimeFormat(language,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(status.next):'';
  const day=status.next?new Intl.DateTimeFormat(language,{weekday:'short',timeZone:'UTC'}).format(status.next):'';
  return node('span',status.open?(status.next?t('openUntil',{time}):t('openNow')):(status.next?t('closedUntil',{day,time}):t('closed')),`badge ${status.open?'is-open':'is-closed'}`);
 }
 function walk(p:Place){return location&&p.geometry?t('walk',{min:Math.max(1,Math.round(distance(location,p.geometry.coordinates)/80))}):'';}
 function categoryName(p:Place){return (p.properties.categories||[p.properties.category]).map(k=>categoryFor(k)?.labels[language]||k).join(' · ');}
-function render(){
- const instant=at();shown=sortPlaces(filterPlaces(points,{query:$<HTMLInputElement>('search').value,categories:selected,direct:$<HTMLInputElement>('direct').checked,open:$<HTMLInputElement>('open').checked||picked,at:instant}),location);
- $('count').textContent=t('count',{n:shown.length});$('list').replaceChildren();markers.clearLayers();
+let matching:Place[]=[], matchingSource:Place[]|undefined;
+let matchingWeek=false;
+function render(timeOnly=false){
+ if(document.body.classList.contains('sheet-active'))return;
+ const instant=at();
+ app.classList.toggle('week-active',week.active);
+ $('panel').hidden=week.active;
+ const states=new Map<string,HoursState>();
+ const lookup=(value:string)=>{
+  let status=states.get(value);
+  if(!status){status=getHours(value,instant);states.set(value,status);}
+  return status;
+ };
+ const placeStates=new Map<Place,HoursState>();
+ const state=(p:Place)=>{
+  let status=placeStates.get(p);
+  if(!status){status=placeHours(p,instant,selected,lookup);placeStates.set(p,status);}
+  return status;
+ };
+ if(!timeOnly || matchingSource!==points || matchingWeek!==week.active){
+  const source=week.active?points.filter(p=>p.properties.source==='arrels-guia'):points;
+  matching=sortPlaces(filterPlaces(source,{query:week.active?'':$<HTMLInputElement>('search').value,categories:selected,direct:!week.active&&$<HTMLInputElement>('direct').checked,open:false,at:instant}),location);
+  matchingSource=points;matchingWeek=week.active;
+ }
+ const openOnly=week.active||week.picked||$<HTMLInputElement>('open').checked;
+ shown=openOnly?matching.filter(p=>state(p).open):matching;
+ if(week.active){
+  week.update(instant,countGuide(points,selected,state),language,t);
+  drawPins(matching,p=>state(p).open);
+  return;
+ }
+ $('count').textContent=t('count',{n:shown.length});$('list').replaceChildren();
  if(!shown.length)$('list').append(node('p',t('empty'),'empty'));
  for(const p of shown.slice(0,limit)){
   const b=node('button','','place-row');const c=categoryForPlace(p);b.style.setProperty('--category',c?.color||'#425964');
   const top=node('span','','row-category');top.append(node('span',c?.icon||'●','category-icon'),node('span',categoryName(p)));b.append(top,node('strong',p.properties.name),node('span',p.properties.address,'address'));
-  const status=hoursBadge(p,instant);if(status)b.append(status);const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));
+  const status=hoursBadge(p,instant,state(p));if(status)b.append(status);const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));
   if(!p.geometry)b.append(node('span',t('noCoordinates'),'muted'));
   b.onclick=()=>openPlace(p);$('list').append(b);
  }
- const visibleMarkers:L.Marker[]=[];
- for(const p of shown){
-  if(!p.geometry)continue;const [lon,lat]=p.geometry.coordinates;
-  const c=categoryForPlace(p);const glyph=node('span',c?.icon||'●');glyph.style.setProperty('--category',c?.color||'#425964');
-  const marker=L.marker([lat,lon],{title:p.properties.name,alt:p.properties.name,icon:L.divIcon({html:glyph,className:'place-pin',iconSize:[28,28],iconAnchor:[14,14]})});
-  marker.on('click',()=>openPlace(p));marker.bindTooltip(node('span',p.properties.name));visibleMarkers.push(marker);
- }
- markers.addLayers(visibleMarkers);
+ drawPins(shown);
  $('more').hidden=shown.length<=limit;
 }
 $('more').onclick=()=>{limit+=60;render();};
-for(const id of ['search','open','direct','day','time'])$(id).addEventListener(id==='search'?'input':'change',()=>{limit=60;render();if(currentPlace)fillDetail(currentPlace);});
-$('pick').addEventListener('change',()=>{picked=$<HTMLInputElement>('pick').checked;$('time-controls').hidden=!picked;render();if(currentPlace)fillDetail(currentPlace);});
-$('reset').onclick=()=>{selected.clear();$<HTMLInputElement>('search').value='';$<HTMLInputElement>('open').checked=false;$<HTMLInputElement>('direct').checked=false;$<HTMLInputElement>('pick').checked=false;picked=false;$('time-controls').hidden=true;renderCategories();render();};
+for(const id of ['search','open','direct'])$(id).addEventListener(id==='search'?'input':'change',()=>{limit=60;render();if(currentPlace)fillDetail(currentPlace);});
+$('reset').onclick=()=>{selected.clear();$<HTMLInputElement>('search').value='';$<HTMLInputElement>('open').checked=false;$<HTMLInputElement>('direct').checked=false;$<HTMLInputElement>('pick').checked=false;$('time-controls').hidden=true;renderCategories();render();};
 $('filters-button').onclick=()=>{const hidden=!$('filters').hidden;$('filters').hidden=hidden;$('filters-button').setAttribute('aria-expanded',String(!hidden));};
 $('expand').onclick=()=>{const expanded=$('panel').classList.toggle('expanded');$('expand').setAttribute('aria-expanded',String(expanded));};
 let touchStart:number|null=null;
@@ -150,6 +166,16 @@ document.addEventListener('keydown',e=>{
  }
 });
 function resolveHash(){
+ const hash=window.location.hash;
+ if(sheetView.update(hash,guideData || [],language)){
+  tiles.remove();
+  if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}
+  if(!guideData)void loadGuide().then(()=>{if(window.location.hash===hash)resolveHash();}).catch(()=>{if(window.location.hash===hash)sheetView.showGuideError();});
+  return;
+ }
+ if(!map.hasLayer(tiles))tiles.addTo(map);
+ map.invalidateSize({pan:false});
+ render();
  const id=new URLSearchParams(window.location.hash.slice(1)).get('place');if(!id){if(currentPlace)closeDetail();return;}
  const p=points.find(f=>f.properties.id===id||f.properties.aliases?.includes(id));if(p)openPlace(p,true);else if(points.length)notify('unavailable');
 }
@@ -167,7 +193,7 @@ function adopt(data:ParsedPlaces,fitToData=false){
  points=data;limit=60;
  const hashId=new URLSearchParams(window.location.hash.slice(1)).get('place');
  if(currentPlace&&!points.some(p=>p.properties.id===hashId||p.properties.aliases?.includes(hashId||'')))closeDetail();
- render();resolveHash();
+ resolveHash();
  const mapped=points.filter(p=>p.geometry);if(fitToData&&mapped.length&&!currentPlace)map.fitBounds(L.latLngBounds(mapped.map(p=>[p.geometry!.coordinates[1],p.geometry!.coordinates[0]] as [number,number])),{padding:[25,25],maxZoom:15,animate:false});
 }
 async function importFile(file:File,asValues=false){
@@ -184,13 +210,22 @@ let dragDepth=0;
 window.addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();dragDepth++;$('drop').hidden=false;}});
 window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('dragleave',()=>{if(--dragDepth<=0)$('drop').hidden=true;});
 window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;$('drop').hidden=true;const file=e.dataTransfer?.files[0];if(file)void importFile(file);});
+let guideData:ParsedPlaces|undefined;
+let guideRequest:Promise<ParsedPlaces>|undefined;
+async function readPlaces(url:URL){
+ const response=await fetch(url);if(!response.ok)throw new Error('HTTP error');
+ return parseData(await response.text(),url.pathname.toLowerCase().endsWith('.csv')?'csv':'geojson');
+}
+function loadGuide(){
+ return guideRequest??=readPlaces(new URL('/data/points.geojson',window.location.href))
+  .then(data=>guideData=data).catch(error=>{guideRequest=undefined;throw error;});
+}
 async function loadPoints(){
  const id=++loadingId;notify('loading');
  try{
   const override=new URLSearchParams(window.location.search).get('data');const url=new URL(override||'/data/points.geojson',window.location.href);
   if(!['https:','http:'].includes(url.protocol))throw new Error('unsupported URL');
-  const response=await fetch(url);if(!response.ok)throw new Error('HTTP error');const text=await response.text();
-  const data=parseData(text,url.pathname.toLowerCase().endsWith('.csv')?'csv':'geojson');if(id!==loadingId)return;
+  const data=override?await readPlaces(url):await loadGuide();if(id!==loadingId)return;
   adopt(data,Boolean(override));
  }catch{if(id===loadingId)notify('error');}
 }
@@ -217,10 +252,11 @@ function preparePrint(){
  const table=node('table');const head=node('thead');const tr=node('tr');for(const key of ['name','address','hours'])tr.append(node('th',t(key)));head.append(tr);table.append(head);const body=node('tbody');
  for(const p of shown){const row=node('tr');for(const text of [p.properties.name,p.properties.address,p.properties.hours_text||t('noHours')])row.append(node('td',text));body.append(row);}table.append(body);$('print-table').replaceChildren(table);
 }
-$('print').onclick=()=>{preparePrint();window.print();};window.addEventListener('beforeprint',preparePrint);
+$('print').onclick=()=>{preparePrint();window.print();};window.addEventListener('beforeprint',()=>{if(!document.body.classList.contains('sheet-active'))preparePrint();});
 function connection(){ $('offline').hidden=navigator.onLine; }
 window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();
-setInterval(()=>{if(!picked){render();if(currentPlace)fillDetail(currentPlace);}},60000);
+setInterval(()=>{if(!week.picked){render(true);if(currentPlace)fillDetail(currentPlace);}},60000);
+resolveHash();
 void loadPoints();
 if('serviceWorker' in navigator&&import.meta.env.PROD){
  navigator.serviceWorker.register('/sw.js').catch(()=>notify('offlinePending'));

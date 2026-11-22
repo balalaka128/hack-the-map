@@ -2,10 +2,9 @@
  * CHECK_PHONE_LOCAL_ONLY=1 prevents external requests (including worker fetches).
  * In this mode step a cannot pass its live-tile assertion unless already cached.
  */
-import {createRequire} from 'node:module';
-import {mkdir,writeFile,readFile} from 'node:fs/promises';
-import {homedir} from 'node:os';
-import {resolve,join,dirname} from 'node:path';
+import {launchPhoneWebKit} from './phone-webkit.mjs';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
 import assert from 'node:assert/strict';
 const [url,output='data/out/phone-check']=process.argv.slice(2);
 if(!url){console.error('Usage: node scripts/check-phone.mjs <url> [output-directory]');process.exit(1);}
@@ -29,22 +28,7 @@ async function chooseFile(path,expected){
 }
 let initialCount=0;
 try{
- const path=process.env.PW_PATH||'/home/claude/Projects/my-route-hackathon/node_modules/playwright-core';
- const libraries=join(homedir(),'tools/webkit-libs');
- try {
-  process.env.LD_LIBRARY_PATH=[process.env.LD_LIBRARY_PATH,(await readFile(join(libraries,'ld-path.txt'),'utf8')).trim()].filter(Boolean).join(':');
-  Object.assign(process.env,{__EGL_VENDOR_LIBRARY_DIRS:join(libraries,'root/usr/share/glvnd/egl_vendor.d'),LIBGL_ALWAYS_SOFTWARE:'1',EGL_PLATFORM:'surfaceless'});
- } catch(error){if(error.code!=='ENOENT')throw error;}
- process.env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS='1';
- const require=createRequire(join(resolve(path),'package.json'));
- const {webkit}=require(path);
- const launch={headless:true,...(localOnly?{proxy:{server:'http://127.0.0.1:9',bypass:'127.0.0.1,localhost'}}:{})};
- if(process.env.LIBGL_ALWAYS_SOFTWARE==='1'){
-  const base=resolve(dirname(webkit.executablePath()),'minibrowser-wpe');
-  launch.executablePath=resolve(base,'bin/MiniBrowser');
-  launch.env={...process.env,LD_LIBRARY_PATH:[resolve(base,'lib'),resolve(base,'sys/lib'),process.env.LD_LIBRARY_PATH].join(':'),WEBKIT_EXEC_PATH:resolve(base,'bin'),WEBKIT_INJECTED_BUNDLE_PATH:resolve(base,'lib'),WEBKIT_INSPECTOR_RESOURCES_PATH:resolve(base,'share'),WEBKIT_FORCE_COMPLEX_TEXT:'1'};
- }
- browser=await webkit.launch(launch);
+ browser=await launchPhoneWebKit(localOnly);
  context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3,locale:'en',timezoneId:'Europe/Madrid',geolocation:{latitude:41.3870,longitude:2.1700},permissions:['geolocation'],recordVideo:{dir:directory,size:{width:390,height:844}}});
  if(localOnly)await context.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===root.origin||u.protocol==='data:'?route.continue():route.abort('blockedbyclient');});
  await context.addInitScript(()=>localStorage.setItem('language','en'));

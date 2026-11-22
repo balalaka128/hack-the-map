@@ -1,0 +1,11 @@
+{
+  "food":    {"source": "arrels-guia", "category": "food", "substrings": ["Esmorzar", "Dinar", "Berenar/sopar", "Menjadors"]},
+  "rest":    {"category": "rest", "substrings": ["descansar"]},
+  "hygiene": {"category": "hygiene", "substrings": ["Dutx", "roba"]},
+  "charge":  {"source": "opendata-bcn", "category": "rest", "name_contains": "Biblioteca"},
+  "storage": {"category": "storage", "substrings": ["Consign", "Guardar", "Protegeix"], "hours_exclude_substrings": ["correspondència"]},
+  "women":   {"category": "women", "substrings": ["dones", "treballadora sexual"]},
+  "dog":     {"substrings": ["animal de companyia"]},
+  "papers":  {"substrings": ["padró", "Drets", "jurídica", "Serveis Socials", "persones migrades", "correspondència"]},
+  "health":  {"category": "health", "substrings": ["sanitàri", "metge"], "hours_require_substring_in": ["drogues"]}
+}

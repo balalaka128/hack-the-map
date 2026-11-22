@@ -1,0 +1,22 @@
+{
+  "drug_use": {
+    "patterns": [
+      "\\bconsums? actius?\\b",
+      "\\bpersones consumidores\\b",
+      "\\bconsumeix(?:en|es) drog(?:a|ues)\\b",
+      "\\buses drogues\\b",
+      "\\bfa us (?:actiu )?de drog(?:a|ues)\\b"
+    ]
+  },
+  "women": {
+    "sentence_patterns": [
+      "^(?:es un )?(?:espai|servei) (?:especific |exclusiu |adrecat )?(?:per a |a )dones\\b",
+      "^si ets (?:una )?dona.*(?:us (?:actiu )?de drog|uses drogues)",
+      "^si vius al carrer, consumeixes drogues i ets treballadora sexual"
+    ],
+    "session_only": "\\b(?:els?|nomes) (?:els? )?(?:dilluns|dimarts|dimecres|dijous|divendres|dissabtes?|diumenges?)\\b"
+  },
+  "3_days_year": {
+    "patterns": ["\\bmaxim (?:de )?(?:tres|3) die[as]s? (?:a l['’ˈꞌ]any|durant un any|l['’ˈꞌ]any|a l any|per any)\\b"]
+  }
+}

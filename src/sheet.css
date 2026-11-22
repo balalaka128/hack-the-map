@@ -1,0 +1,277 @@
+body.sheet-active { background: #f5f5ee; }
+body.sheet-active #app { display: none !important; }
+
+.sheet-screen {
+  --ink: #163d32;
+  --accent: #17674d;
+  --line: #cdd4c8;
+  --quiet: #45594e;
+  color: var(--ink);
+  max-width: 840px;
+  margin-inline: auto;
+  padding: 40px clamp(14px, 4vw, 42px) 48px;
+  font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.sheet-screen h1, .sheet-screen h2, .sheet-screen h3, .sheet-screen p { margin: 0; }
+.sheet-screen button, .sheet-screen select { font: inherit; min-height: 44px; }
+.sheet-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  border-top: 5px solid var(--ink);
+  padding-top: 17px;
+}
+.sheet-intro h1, .paper-head h1 {
+  font-family: Georgia, "IBM Plex Sans Arabic", serif;
+  font-weight: 500;
+  font-size: clamp(2.05rem, 6vw, 3.2rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.sheet-intro p { grid-column: 1 / -1; color: var(--quiet); max-width: 54ch; }
+.sheet-map-link {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration-thickness: 1px;
+}
+.sheet-readonly #sheet-map { margin-top: 12px; }
+.sheet-controls { display: grid; gap: 20px; padding: 24px 0; margin-bottom: 12px; }
+.sheet-field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.sheet-field legend, .sheet-field > label {
+  display: block;
+  font-weight: 675;
+  padding: 0;
+  margin: 0 0 7px;
+  font-size: 1.02rem;
+}
+.sheet-languages, .sheet-needs, .sheet-start { display: flex; flex-wrap: wrap; gap: 6px; }
+.sheet-choice, .sheet-field select {
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #a7b5a9;
+  border-radius: 7px;
+}
+.sheet-choice {
+  padding: 7px 12px;
+  font-size: .93rem !important;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  line-height: 1.28;
+}
+.sheet-choice:hover { background: #e6eee5; }
+.sheet-choice[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sheet-languages .sheet-choice { flex: 1 1 14%; font-weight: 550; }
+.sheet-field select { display: block; width: 100%; padding: 8px 12px; }
+.sheet-field > .sheet-access-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin: 8px 0 0;
+  font-size: .93rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sheet-needs .sheet-choice { border-radius: 18px; }
+.sheet-needs button small { font-size: .7rem; color: var(--quiet); }
+.sheet-needs button[aria-pressed=true] small { color: #deede1; }
+.sheet-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 1.15;
+}
+.sheet-start { gap: 0; }
+.sheet-start .sheet-choice { min-width: 90px; border-radius: 0; }
+.sheet-start .sheet-choice:first-child { border-start-start-radius: 7px; border-end-start-radius: 7px; }
+.sheet-start .sheet-choice:last-child { border-start-end-radius: 7px; border-end-end-radius: 7px; border-inline-start-width: 0; }
+
+.personal-sheet {
+  --paper-rule: #d5dcd3;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--paper-rule);
+  border-top: 5px solid var(--accent);
+  padding: clamp(18px, 4.2vw, 42px);
+  box-shadow: 0 4px 16px #2543360d;
+  text-align: start;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.personal-sheet[lang=ar] { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; line-height: 1.55; }
+.personal-sheet[lang=ar] h1 { font-family: inherit; font-weight: 600; letter-spacing: 0; }
+.personal-sheet[lang=ar] :is(h1, h2, h3, .sheet-place > strong) { line-height: 1.55; }
+.personal-sheet [dir=ltr] { unicode-bidi: isolate; }
+.paper-head { margin-bottom: 28px; }
+.paper-head h1 { color: var(--ink); }
+.paper-head p { color: var(--quiet); max-width: 55ch; margin-top: 8px; }
+.sheet-day + .sheet-day, .sheet-note, .paper-footer { margin-top: 28px; }
+.day-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+  border-block: 2px solid var(--ink);
+  padding: 8px 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.relative-day { font-size: .9rem; font-weight: 600; color: var(--accent); }
+.day-need { min-width: 0; }
+.print-need-continuation { display: none; }
+.day-need h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 1.08rem;
+  color: var(--accent);
+  margin: 15px 0 4px;
+}
+.city-data { color: var(--quiet); font-weight: 550; }
+.sheet-place { display: grid; justify-items: start; padding: 8px 0; gap: 3px; }
+.sheet-place + .sheet-place { border-top: 1px solid var(--paper-rule); }
+.sheet-place > strong { color: #172d24; font-size: 1.06rem; line-height: 1.3; }
+.sheet-location { display: contents; }
+.personal-sheet[lang=ar] .sheet-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .65em;
+}
+.daily-windows { color: #133c2c; background: #eaf2e8; border-radius: 3px; padding-inline: 6px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.sheet-address, .closed-day { color: #374c40; }
+.sheet-walk { font-size: .92rem; color: var(--quiet); }
+.sheet-appointment { font-weight: 650; color: #773a13; }
+.sheet-access { display: block; font-weight: 600; }
+.sheet-phone { display: inline-block; }
+.sheet-phone a { color: var(--accent); }
+.sheet-note { padding-top: 12px; border-top: 1px solid var(--ink); }
+.sheet-note h2 { font-size: 1.15rem; line-height: 1.3; margin-bottom: 8px; }
+.sheet-note p + p { margin-top: 5px; }
+.sheet-note ul { padding-inline-start: 1.2em; margin: 0; }
+.sheet-note li { margin-block: 5px; }
+.sheet-unknown li > strong, .unknown-needs { display: block; }
+.unknown-contact {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 .65em;
+}
+.door-phrases { background: #f2f4ec; padding: 14px; border-inline-start: 3px solid var(--accent); border-top: 0; }
+.door-phrases p { text-align: start; }
+.paper-footer { border-top: 1px solid var(--paper-rule); padding-top: 12px; font-size: .9rem; color: var(--quiet); }
+.paper-footer .sheet-offline { margin-top: 7px; }
+.sheet-result { margin-bottom: 24px; }
+.sheet-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px max(9px, env(safe-area-inset-bottom));
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
+  background: #f5f5ee;
+}
+.sheet-actions button { font-weight: 600; border-radius: 7px; }
+#sheet-print { color: #fff; background: var(--ink); border-color: var(--ink); }
+.sheet-actions .sheet-map-link { margin-inline-start: auto; }
+.sheet-toast { color: var(--accent); font-weight: 600; }
+.sheet-toast:not(:empty) { flex-basis: 100%; }
+.sheet-gaps { border-block: 1px solid var(--line); }
+.sheet-gaps summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-weight: 650; }
+.sheet-gaps p { color: var(--quiet); }
+.sheet-gaps ul { padding: 0; list-style: none; }
+.sheet-gaps li { border-top: 1px solid var(--line); padding: 8px 0; }
+.sheet-gaps a { color: var(--accent); font-weight: 600; }
+.sheet-gaps li span { display: block; color: var(--quiet); font-size: .9rem; }
+@media (min-width: 690px) {
+  .day-needs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+  .day-needs:has(.day-need:only-child) { grid-template-columns: 1fr; }
+}
+@media (max-width: 550px) {
+  .sheet-screen { padding-top: 16px; }
+  .sheet-languages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sheet-languages .sheet-choice { padding-inline: 4px; }
+  .sheet-screen .sheet-intro h1 { font-size: 2rem; }
+  .sheet-controls { gap: 16px; padding-block: 20px; }
+  .sheet-needs .sheet-choice { padding: 6px 9px; }
+  .sheet-readonly .sheet-screen { padding: 0 0 16px; }
+  .sheet-readonly .personal-sheet { border-inline: 0; box-shadow: none; }
+  .sheet-readonly .sheet-map-link { margin-inline: 18px; }
+}
+
+@media print {
+  body.sheet-active, body.sheet-active #sheet-screen, .personal-sheet { color: #000; background: #fff; }
+  body.sheet-active #sheet-screen { max-width: none; margin: 0; padding: 0; width: auto; }
+  body.sheet-active #app, .sheet-intro, .sheet-controls, .sheet-actions, .sheet-gaps,
+  .sheet-map-link, .sheet-offline { display: none !important; }
+  body.sheet-active .personal-sheet {
+    margin: 0;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+    font: 11pt/1.15 "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+  }
+  .personal-sheet * { color: #000 !important; background: transparent !important; }
+  .paper-head { margin-bottom: 2mm; }
+  .personal-sheet .paper-head h1 { font-size: 21pt; }
+  .paper-head p, .paper-footer p, .sheet-note p { margin: 0; }
+  .sheet-day, .sheet-place, .sheet-note, .paper-footer { break-inside: avoid; page-break-inside: avoid; }
+  .sheet-result { margin: 0; }
+  .sheet-day + .sheet-day, .sheet-note, .paper-footer { margin-top: 1.5mm; }
+  .day-heading { font-size: 13pt; padding: .8mm 0; border-block: 1pt solid; }
+  .relative-day, .sheet-walk, .city-data, .paper-footer { font-size: 11pt; }
+  .day-needs { display: block; }
+  .day-need h3 { margin: 1mm 0 0; font-size: 11pt; }
+  .sheet-place { display: grid; gap: 0; padding: .45mm 0; }
+  .sheet-place > strong { font-size: inherit; }
+  .sheet-place > * { unicode-bidi: isolate; max-width: 100%; }
+  .sheet-location { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .65em; }
+  .daily-windows { padding: 0; unicode-bidi: isolate; }
+  .sheet-note, .door-phrases, .paper-footer { padding: 1.1mm 0 0; border: 0; border-top: .6pt solid; }
+  .sheet-note h2 { margin: 0 0 .6mm; font-size: 12pt; }
+  .sheet-note ul { padding-inline-start: 6mm; }
+  .sheet-note li { margin: 0 0 1mm; break-inside: avoid; }
+  .sheet-note p + p { margin: 0; }
+  .sheet-phone a { text-decoration: none; }
+  body.sheet-active .personal-sheet[lang=ar] {
+    font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
+    line-height: 1.5;
+  }
+  .personal-sheet[lang=ar] :is(h1, h2, h3, .sheet-place > strong) { line-height: 1.5; }
+}
+
+@media print and (min-width: 150mm) {
+  .day-needs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 5mm; }
+  .day-needs.balanced-print, .sheet-note ul {
+    display: block;
+    column-count: 2;
+    column-gap: 5mm;
+  }
+  .print-need-continuation { display: block; }
+  .print-column-start { break-before: column; }
+  .day-need h3, .city-data, .print-need-continuation { break-after: avoid; }
+}

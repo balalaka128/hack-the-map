@@ -1,14 +1,48 @@
 import Papa from 'papaparse';
-import type { Place, Coordinate, Properties } from './types';
-import { getHours } from './hours';
+import type { Place, Coordinate, Properties, Need, Audience, ServiceAccess } from './types';
+import { placeHours } from './hours';
 const fields='id name category subcategory address district neighbourhood hours_text opening_hours phone notes source source_url updated_at geo_quality'.split(' ');
 export const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function stableId(s:string):string {let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return `import-${(h>>>0).toString(16)}`;}
+const isAudience=(v:unknown):v is Audience=>v==='drug_use'||v==='women';
+function isServiceAccess(value:unknown):value is ServiceAccess {
+ if(!value||typeof value!=='object')return false;
+ const v=value as Partial<ServiceAccess>;
+ return Array.isArray(v.audiences)&&v.audiences.every(isAudience)&&(v.referral_limit===''||v.referral_limit==='3_days_year');
+}
 function place(row:Record<string,unknown>,coordinates?:unknown):Place {
  if(typeof row.name!=='string'||!row.name.trim()||typeof row.category!=='string'||!row.category.trim())throw new Error('invalid schema');
  const p=Object.fromEntries(fields.map(k=>[k,String(row[k]??'').trim()])) as unknown as Properties;
  p.direct_access=row.direct_access===true||row.direct_access==='true'?true:row.direct_access===false||row.direct_access==='false'?false:null;
  p.source=p.source||'manual';
+ p.hours_status=row.hours_status==='unknown'||!p.opening_hours?'unknown':row.hours_status==='manual'?'manual':'parsed';
+ p.needs_appointment=row.needs_appointment===true||row.needs_appointment==='true';
+ p.needs=Array.isArray(row.needs)?row.needs.filter((v):v is Need=>typeof v==='string'):[];
+ p.audience=isAudience(row.audience)?row.audience:'';
+ p.referral_limit=row.referral_limit==='3_days_year'?row.referral_limit:'';
+ if(row.service_access && typeof row.service_access==='object' && !Array.isArray(row.service_access)){
+  p.service_access={};
+  for(const need of p.needs){
+   const rules=(row.service_access as Record<string,unknown>)[need];
+   if(rules && typeof rules==='object' && !Array.isArray(rules))
+    p.service_access[need]=Object.fromEntries(Object.entries(rules).filter((entry):entry is [string,ServiceAccess]=>isServiceAccess(entry[1])));
+  }
+ }
+ if(row.need_hours && typeof row.need_hours==='object' && !Array.isArray(row.need_hours)){
+  p.need_hours={};
+  for(const need of p.needs){
+   const value=(row.need_hours as Record<string,unknown>)[need];
+   if(typeof value==='string')p.need_hours[need]=value;
+   else if(Array.isArray(value))p.need_hours[need]=value.filter((v):v is string=>typeof v==='string'&&Boolean(v));
+  }
+ }
+ if(row.appointment_hours && typeof row.appointment_hours==='object' && !Array.isArray(row.appointment_hours)){
+  p.appointment_hours={};
+  for(const need of p.needs){
+   const value=(row.appointment_hours as Record<string,unknown>)[need];
+   if(Array.isArray(value))p.appointment_hours[need]=value.filter((v):v is string=>typeof v==='string'&&Boolean(v));
+  }
+ }
  let coords:Coordinate|null=null;
  if(Array.isArray(coordinates)&&coordinates.length>=2&&coordinates[0]!==''&&coordinates[1]!==''&&coordinates[0]!=null&&coordinates[1]!=null) {
   const [lon,lat]=coordinates.map(Number);
@@ -50,7 +84,10 @@ export function parseData(text:string,format:'csv'|'geojson'):ParsedPlaces {
 export interface Filters { query:string; categories:Set<string>; direct:boolean; open:boolean; at:Date }
 export function filterPlaces(points:Place[],f:Filters):Place[] {
  const q=normalize(f.query.trim());
- return points.filter(({properties:p})=>(!q||normalize(p.name+' '+p.address).includes(q))&&(!f.categories.size||(p.categories||[p.category]).some(c=>f.categories.has(c)))&&(!f.direct||p.direct_access===true)&&(!f.open||getHours(p.opening_hours,f.at).open));
+ return points.filter(place=>{
+  const p=place.properties;
+  return (!q||normalize(p.name+' '+p.address).includes(q))&&(!f.categories.size||(p.categories||[p.category]).some(c=>f.categories.has(c)))&&(!f.direct||p.direct_access===true)&&(!f.open||placeHours(place,f.at,f.categories).open);
+ });
 }
 export function distance(a:Coordinate,b:Coordinate):number {
  const rad=Math.PI/180;const dlat=(b[1]-a[1])*rad;const dlon=(b[0]-a[0])*rad;
