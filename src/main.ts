@@ -31,6 +31,7 @@ import { createHome, languagePill } from './home'; // final-visual
 import './final-b.css'; // final-visual2: card, filters, print, dialogs after the designer
 import './final-c.css'; // final-visual3: services list screen (App-Servicios), list|map switch, two panes
 import './v2.css'; // v2: last
+import { mountNearby } from './nearby';
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -356,6 +357,7 @@ $('locate').onclick=()=>{
 };
 let rawData:ParsedPlaces|undefined;
 subscribeOverrides(()=>{if(rawData)adopt(rawData);}); // admin demo: another tab saved an edit
+mountNearby({places:()=>points,language:()=>language,location:()=>location,open:p=>openPlace(p),located:c=>{location=c;userMarker?.remove();userMarker=L.circleMarker([c[1],c[0]],{radius:9,color:'#fff',weight:3,fillColor:'#164dcd',fillOpacity:1}).addTo(map);render();}});
 function adopt(data:ParsedPlaces,fitToData=false){
  $('notice').hidden=true;
  if(data.skipped)notify('skipped_rows',{n:data.skipped});
