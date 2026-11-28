@@ -1,0 +1,27 @@
+/* Room demo page. Projector first: big QR, high contrast, nothing small. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #1f1d1a; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.dp { min-height: 100vh; min-height: 100dvh; display: grid; justify-items: center; align-content: center; gap: 16px; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); text-align: center; }
+.dp-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dp-langs button { min-height: 44px; padding: 0 14px; border: 2px solid #fff; border-radius: 22px; background: transparent; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.dp-langs button[aria-pressed=true] { background: #fff; color: #1f1d1a; }
+.dp-scan { margin: 4px 0 0; font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1.1; }
+.dp-hint { margin: 0; font-size: clamp(1rem, 2.4vw, 1.5rem); color: #e7e2df; }
+.dp-qrbox { display: block; width: min(86vw, 52vh, 560px); aspect-ratio: 1; padding: 0; border-radius: 24px; overflow: hidden; background: #fff; border: 8px solid #fff; box-shadow: 0 10px 34px #0008; }
+.dp-qr { display: block; width: 100%; height: 100%; }
+.dp-route { display: grid; gap: 10px; justify-items: center; }
+.dp-route h2 { margin: 0; font-size: clamp(1.4rem, 3.4vw, 2.2rem); }
+.dp-steps { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.dp-step { display: grid; justify-items: center; gap: 6px; }
+.dp-icon svg { display: block; width: clamp(64px, 9vw, 96px); height: auto; filter: drop-shadow(0 4px 6px #0007); }
+.dp-label { font-size: clamp(1.1rem, 2.4vw, 1.6rem); font-weight: 800; }
+.dp-arrow { display: grid; place-items: center; color: #fff; }
+.dp button:focus-visible, .dp-langs button:focus-visible, .dp-qrbox:focus-visible { outline: 4px solid #0c70b9; outline-offset: 3px; }
+@media (min-width: 1000px) and (min-height: 600px) {
+  .dp { grid-template-columns: auto auto; grid-template-areas: "langs langs" "scan qr" "hint qr" "route qr"; justify-content: center; align-content: center; column-gap: 64px; text-align: start; justify-items: start; }
+  .dp-langs { grid-area: langs; justify-self: center; }
+  .dp-scan { grid-area: scan; align-self: end; }
+  .dp-hint { grid-area: hint; }
+  .dp-qrbox { grid-area: qr; width: min(44vw, 80vh, 640px); }
+  .dp-route { grid-area: route; justify-items: start; margin-top: 16px; }
+}

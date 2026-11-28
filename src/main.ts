@@ -23,6 +23,7 @@ import { applyOverrides, loadOverrides, subscribeOverrides } from './shared/over
 import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, decodeFilters, defaultFilters, hashParam, isWomenOnly, isMenOnly, loadFilters, sameFilters, saveFilters, type FilterState } from './filters'; // lane-d
 import { askPrintSize, glyphForPlace, mountPrint, numberItems, printNow, type PrintOptions } from './print'; // lane-e
 import { createRouteView } from './route-view'; // lane-e
+import { mountDemo } from './demo/view'; // demo
 import { combineLayers, selectLayer, loadShowMore, saveShowMore } from './layers'; // arrels-data
 import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
 import './arrels3.css'; // arrels-visual-3: designer palette on every screen
@@ -432,6 +433,7 @@ function printOptions(size:'A4'|'A6'):PrintOptions{
 $('print').onclick=async()=>{const size=await askPrintSize(t);if(size)await printNow(printOptions(size));};
 window.addEventListener('beforeprint',()=>{if(!document.body.classList.contains('sheet-active')&&!document.body.classList.contains('print-mode'))mountPrint(printOptions('A4'));});
 createRouteView({map,host:$('map').parentElement!,getPoints:()=>points,getLocation:()=>location,setLocation:c=>{location=c;render();},getLanguage:()=>language,t});
+mountDemo({map,host:$('map').parentElement!,getPoints:()=>points,getLanguage:()=>language,t,showMap:()=>showMap(false,true)}); // demo: /?demo=eat-shower
 // end lane-e
 function connection(){ $('offline').hidden=navigator.onLine; }
 window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();

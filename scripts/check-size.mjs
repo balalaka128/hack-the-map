@@ -4,7 +4,7 @@ function walk(dir){return readdirSync(dir).flatMap(name=>statSync(`${dir}/${name
 // Count the complete offline precache, including points, area centroids and the staff gaps report.
 // The demo admin panel (admin.html and the `admin-*` assets) is a separate page for staff on a desktop browser.
 // It is never part of the phone's offline download (scripts/build-sw.mjs leaves it out too), so it is not counted.
-const adminAsset=p=>p==='dist/admin.html'||p.startsWith('dist/assets/admin-');
+const adminAsset=p=>p==='dist/admin.html'||p.startsWith('dist/assets/admin-')||p==='dist/demo.html'||p.startsWith('dist/assets/demo-'); // demo.html is the projector page for the room (QR to /?demo=...), not for phones
 const files=walk('dist').filter(p=>!adminAsset(p)).filter(p=>!p.startsWith('dist/data/')||['more.geojson','arrels.geojson','areas.json','gaps.json'].includes(p.slice(10)));
 let bytes=0;let gzipBytes=0;for(const file of files){const input=readFileSync(file);const size=brotliCompressSync(input,{params:{[constants.BROTLI_PARAM_QUALITY]:11}}).length;bytes+=size;gzipBytes+=gzipSync(input).length;console.log(`${file}: ${(size/1024).toFixed(1)} KiB Brotli`);}
 console.log(`First load excluding tiles: ${(bytes/1024).toFixed(1)} KiB Brotli / 420 KiB`);
