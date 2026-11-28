@@ -37,11 +37,11 @@ export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
     const family = familyForPlace(p);
     const glyph = document.createElement('span');
     glyph.dataset.shape = family.shape;
-    glyph.innerHTML = glyphTile(category?.key ?? 'info', {size:32}); // static markup built from code constants only
+    glyph.innerHTML = glyphTile(category?.key ?? 'info', {size:36, shape:'squircle'}); // static markup built from code constants only
     glyph.style.setProperty('--family', family.color);
     const marker = L.marker([lat,lon], {
       title:p.properties.name, alt:p.properties.name,
-      icon:L.divIcon({html:glyph,className:'place-pin',iconSize:[32,32],iconAnchor:[16,16]})
+      icon:L.divIcon({html:glyph,className:'place-pin',iconSize:[36,36],iconAnchor:[18,18]})
     });
     marker.on('click', () => openPlace(p));
     marker.bindTooltip(span(p.properties.name));

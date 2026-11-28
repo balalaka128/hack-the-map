@@ -23,15 +23,19 @@ import { createRouteView } from './route-view'; // lane-e
 import { combineLayers, selectLayer, loadShowMore, saveShowMore } from './layers'; // arrels-data
 import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
 import './arrels3.css'; // arrels-visual-3: designer palette on every screen
+import './arrels4.css'; // final-visual: home, tab bar, header and map polish, desktop layouts
+import { createHome, languagePill } from './home'; // final-visual
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
 const serviceKeys=config.categories.map(c=>c.key); // lane-d
 const fx:FilterState=loadFilters(window.location.hash,serviceKeys); // lane-d: single source of truth for all filters
-let selected=fx.services;let limit=60;let userMarker:L.CircleMarker|undefined;
+let selected=fx.services;let limit=60;let savedOnly=false;let userMarker:L.CircleMarker|undefined;
 let currentPlace:Place|null=null;let lastFocus:HTMLElement|null=null;let loadingId=0;
 let values=new Map<string,{value:number;label:string}>();let boundaries:L.GeoJSON|undefined;let boundaryData:GeoJSON.GeoJsonObject|undefined;
 const t=(key:string,values:Record<string,string|number>={})=>translate(language,key,values);
+// final-visual: the first screen is the home (family question); deep links (place, filters, sheet, ?data=) skip it
+let homeView=!/^#(s=|sheet)|[#&](place|f)=/.test(window.location.hash)&&!new URLSearchParams(window.location.search).get('data');
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className='')=>{const e=document.createElement(tag);e.textContent=text;e.className=className;return e;};
 const app=$('app');
@@ -62,6 +66,25 @@ const sheetView = createSheetView();
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
 const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'English',fr:'Français',ar:'العربية',ro:'Română'};
 for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lang;$('language').append(o);}
+// final-visual: language pill (globe + name, native select on top), home screen, tab bar
+const langSelect=$<HTMLSelectElement>('language');
+const mainPill=(()=>{const mark=document.createComment('');langSelect.before(mark);const pill=languagePill(langSelect,{languages,langNames:LANG_NAMES,getLanguage:()=>language,t});mark.replaceWith(pill);return pill as HTMLElement&{sync:()=>void};})();
+const homeBox=node('section','','home');homeBox.id='home';homeBox.hidden=!homeView;app.prepend(homeBox);
+const home=createHome({host:homeBox,t,getLanguage:()=>language,languages,langNames:LANG_NAMES,variant:new URLSearchParams(window.location.search).get('home')==='list'?'list':'grid',
+ onPick:key=>pickCategory(key),onAll:()=>showMap(),onLanguage:l=>{langSelect.value=l;langSelect.dispatchEvent(new Event('change'));homeBox.querySelector<HTMLElement>('.lang-select')?.focus();}});
+const TABS:[string,string,string][]=[['home','navHome','M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5'],['map','navMap','M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11ZM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],['saved','navSaved','M6 3h12v18l-6-4-6 4Z'],['sheet','navSheet','M6 3h9l4 4v14H6ZM15 3v4h4M9 12h7M9 16h7']];
+const tabbar=node('nav','','tabbar');tabbar.id='tabbar';
+for(const [id,label,d] of TABS){const b=node('button','','tab');b.type='button';b.dataset.tab=id;b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;const sp=node('span');sp.dataset.i18n=label;b.append(sp);
+ b.onclick=()=>{if(id==='home')showHome();else if(id==='map')showMap();else if(id==='saved')showMap(true);else window.location.hash='sheet';};tabbar.append(b);}
+app.append(tabbar);
+function renderTabbar(){
+ tabbar.setAttribute('aria-label',t('navMain'));
+ const active=homeView?'home':savedOnly?'saved':'map';
+ for(const b of tabbar.querySelectorAll<HTMLElement>('.tab')){const on=b.dataset.tab===active;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.querySelector('span')!.textContent=t(TABS.find(x=>x[0]===b.dataset.tab)![1]);}
+}
+function showHome(){homeView=true;savedOnly=false;render();window.scrollTo(0,0);}
+function showMap(saved=false){homeView=false;savedOnly=saved;famView=false;limit=60;render();map.invalidateSize({pan:false});}
+function pickCategory(key:string){selected.clear();fx.subs.clear();selected.add(key);homeView=false;savedOnly=false;famView=true;filtersChanged();$('panel').scrollTop=0;}
 $('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
 function localize(){
  document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=t('search');
@@ -72,7 +95,7 @@ function localize(){
  ($('language') as HTMLSelectElement).value=language;
  const day=$<HTMLSelectElement>('day'),previous=day.value;day.replaceChildren();
  for(let i=1;i<=7;i++){const d=i%7;const o=node('option',new Intl.DateTimeFormat(language,{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,10,22+d))));o.value=String(d);day.append(o);}
- day.value=previous||'0';renderCategories();renderFamilyLegend();
+ day.value=previous||'0';renderCategories();renderFamilyLegend();home.render();mainPill.sync();renderTabbar();
  if(typeof map!=='undefined'){
   const zoomIn=document.querySelector<HTMLElement>('.leaflet-control-zoom-in');const zoomOut=document.querySelector<HTMLElement>('.leaflet-control-zoom-out');
   if(zoomIn){zoomIn.title=t('zoomIn');zoomIn.setAttribute('aria-label',t('zoomIn'));}if(zoomOut){zoomOut.title=t('zoomOut');zoomOut.setAttribute('aria-label',t('zoomOut'));}
@@ -140,7 +163,7 @@ function renderFam(){
  const single=keys.length===1;const title=single?main.labels[language]:fam.labels[language];
  box.replaceChildren();
  const back=node('button','','fam-back');back.type='button';back.setAttribute('aria-label',t('famBack'));back.innerHTML=uiIcon('back',22,'#1F1D1A','ui-i');
- back.onclick=()=>{selected.clear();fx.subs.clear();filtersChanged();};
+ back.onclick=()=>{selected.clear();fx.subs.clear();homeView=true;filtersChanged();};
  const hd=node('div','','fam-title');const tile=node('span','','fam-tile');tile.innerHTML=glyphTile(main.key,{size:52,shape:'squircle'});
  const tx=node('div');tx.append(node('h1',title),node('p',t('famSub_'+main.key),'fam-sub'));hd.append(tile,tx);
  const fs=node('fieldset','','fam-choose');
@@ -204,9 +227,11 @@ function walk(p:Place){return location&&p.geometry?t('walk',{min:Math.max(1,Math
 function categoryName(p:Place){return (p.properties.categories||[p.properties.category]).map(k=>categoryFor(k)?.labels[language]||k).join(' · ');}
 let matching:Place[]=[], matchingSource:Place[]|undefined;
 let pinnedSet=new Set<Place>(); // lane-d: social services kept despite the filters
-let matchingWeek=false;
+let matchingWeek=false,matchingSaved=false;
 function render(timeOnly=false){
  if(document.body.classList.contains('sheet-active'))return;
+ app.classList.toggle('home-on',homeView);app.classList.toggle('saved-on',savedOnly);homeBox.hidden=!homeView;renderTabbar();
+ if(homeView)return;
  const instant=at();
  app.classList.toggle('week-active',week.active);
  $('panel').hidden=week.active;
@@ -223,11 +248,11 @@ function render(timeOnly=false){
   if(!status){status=placeHours(p,instant,selected,lookup);placeStates.set(p,status);}
   return status;
  };
- if(!timeOnly || matchingSource!==points || matchingWeek!==week.active){
+ if(!timeOnly || matchingSource!==points || matchingWeek!==week.active || matchingSaved!==savedOnly){
   const source=week.active?points.filter(p=>p.properties.source==='arrels-guia'):points;
-  const part=partitionPlaces(source,{query:week.active?'':$<HTMLInputElement>('search').value,categories:selected,direct:!week.active&&fx.direct,open:false,at:instant,extra:{subs:fx.subs,districts:fx.districts,flags:fx.flags,near:fx.near?{location}:null}}); // lane-d
-  matching=[...sortPlaces(part.matches,location),...sortPlaces(part.pinned,location)];pinnedSet=new Set(part.pinned); // social services last
-  matchingSource=points;matchingWeek=week.active;
+  const part=partitionPlaces(source,{query:week.active?'':$<HTMLInputElement>('search').value,categories:savedOnly?new Set<string>():selected,direct:!week.active&&!savedOnly&&fx.direct,open:false,at:instant,extra:{subs:fx.subs,districts:fx.districts,flags:fx.flags,near:fx.near?{location}:null}}); // lane-d
+  matching=savedOnly?sortPlaces(part.matches,location).filter(p=>savedIds.has(p.properties.id)):[...sortPlaces(part.matches,location),...sortPlaces(part.pinned,location)];pinnedSet=new Set(savedOnly?[]:part.pinned); // social services last
+  matchingSource=points;matchingWeek=week.active;matchingSaved=savedOnly;
  }
  const openOnly=week.active||week.picked||fx.open;
  shown=openOnly?matching.filter(p=>state(p).open||pinnedSet.has(p)):matching; // lane-d
@@ -237,7 +262,7 @@ function render(timeOnly=false){
   return;
  }
  {const m=shown.filter(p=>pinnedSet.has(p)).length,n=shown.length-m;$('count').textContent=m?t('countMatch',{n,m}):activeCount(fx)?t('countAll',{n}):t('count',{n});updateFilterUi();}$('list').replaceChildren();
- if(!shown.length||shown.every(p=>pinnedSet.has(p)))$('list').append(node('p',t('empty'),'empty')); // lane-d: pinned social services still follow
+ if(!shown.length||shown.every(p=>pinnedSet.has(p)))$('list').append(node('p',t(savedOnly?'savedEmpty':'empty'),'empty')); // lane-d: pinned social services still follow
  for(const p of shown.slice(0,limit)){
   const b=node('article','','place-row');const fam=familyForPlace(p);b.style.setProperty('--family',fam.color);
   const badge=accessBadge(p.properties,t);const save=saveButton(p.properties.name,t,savedIds.has(p.properties.id),on=>setSaved(p.properties.id,on));
@@ -302,6 +327,7 @@ function resolveHash(){
  if(!map.hasLayer(tiles))tiles.addTo(map);
  map.invalidateSize({pan:false});
  {const f=decodeFilters(hashParam(hash,'f'),serviceKeys);if(f&&!sameFilters(f,fx)){applyFilters(f);saveFilters(fx);renderCategories();}} // lane-d: shared link #f=...
+ if(hashParam(hash,'place')||hashParam(hash,'f'))homeView=false;
  render();
  const id=hashParam(hash,'place');if(!id){if(currentPlace)closeDetail();return;}
  const p=points.find(f=>f.properties.id===id||f.properties.aliases?.includes(id));if(p)openPlace(p,true);else if(points.length)notify('unavailable');
@@ -393,7 +419,8 @@ function connection(){ $('offline').hidden=navigator.onLine; }
 window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();
 setInterval(()=>{if(!week.picked){render(true);if(currentPlace)fillDetail(currentPlace);}},60000);
 // arrels-visual: sheet button joins the chip row; map buttons share one scrolling pill row
-const quick=document.querySelector('.quick-filters');if(quick)quick.prepend($('sheet-button'));
+$('sheet-button').hidden=true; // the Hoja tab replaces it
+document.querySelector('.tools')?.prepend($('more-places').closest('label')!); // data layer toggle lives in the filter panel
 const chips=node('div','','map-chips');const mainEl=document.querySelector('main')!;
 for(const sel of ['.sm-entry','#week-button','.route-entry','#locate']){const b=mainEl.querySelector(sel);if(b)chips.append(b);}
 mainEl.append(chips);
