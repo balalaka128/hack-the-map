@@ -15,6 +15,8 @@ export interface HomeOptions {
   onLanguage: (language: Language) => void;
   /** 'grid' = App-Inicio (tiles), 'list' = App-Inicio-Desplegable (dropdown). */
   variant?: 'grid' | 'list';
+  /** Optional extra block under the intro (layer switch). */
+  extra?: () => HTMLElement;
 }
 
 const ICON = {
@@ -135,6 +137,7 @@ export function createHome(o: HomeOptions) {
     if (variant === 'list') renderList(body); else renderGrid(body);
     // Desktop: intro and 112 on the left, choices on the right. Mobile: stacked in the designer's order (intro, 112, choices; list variant: intro, choices, 112).
     main.append(head, intro, emergency(), body, staffLink(t));
+    if (o.extra) body.before(o.extra());
     host.append(main);
   }
   render();

@@ -1,0 +1,5 @@
+{
+ "ca": {"layerOn": "Arrels + ciutat", "layerOff": "Només Arrels", "layerHint": "Toca per afegir les dades obertes de la ciutat", "layerHintOn": "Toca per veure només Arrels", "layerCount": "{n} llocs"},
+ "es": {"layerOn": "Arrels + ciudad", "layerOff": "Solo Arrels", "layerHint": "Toca para añadir los datos abiertos de la ciudad", "layerHintOn": "Toca para ver solo Arrels", "layerCount": "{n} lugares"},
+ "en": {"layerOn": "Arrels + city", "layerOff": "Arrels only", "layerHint": "Tap to add the city's open data", "layerHintOn": "Tap to show Arrels only", "layerCount": "{n} places"}
+}

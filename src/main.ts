@@ -29,6 +29,7 @@ import { combineLayers, selectLayer, loadShowMore, saveShowMore } from './layers
 import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
 import './arrels3.css'; // arrels-visual-3: designer palette on every screen
 import './arrels4.css'; // final-visual: home, tab bar, header and map polish, desktop layouts
+import { createLayerToggles } from './layer-toggle';
 import { createHome, languagePill } from './home'; // final-visual
 import './final-b.css'; // final-visual2: card, filters, print, dialogs after the designer
 import './final-c.css'; // final-visual3: services list screen (App-Servicios), list|map switch, two panes
@@ -80,8 +81,11 @@ for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lan
 // final-visual: language pill (globe + name, native select on top), home screen, tab bar
 const langSelect=$<HTMLSelectElement>('language');
 const mainPill=(()=>{const mark=document.createComment('');langSelect.before(mark);const pill=languagePill(langSelect,{languages,langNames:LANG_NAMES,getLanguage:()=>language,t});mark.replaceWith(pill);return pill as HTMLElement&{sync:()=>void};})();
+let showMore=loadShowMore();let layerCount=0;
+function setShowMore(on:boolean){showMore=on;saveShowMore(on);const m=$<HTMLInputElement>('more-places');m.checked=on;syncChips();if(guideData&&!new URLSearchParams(window.location.search).get('data'))adopt(selectLayer(guideData,showMore));layerToggles.sync();}
+const layerToggles=createLayerToggles({t,isOn:()=>showMore,count:()=>layerCount,onChange:setShowMore});
 const homeBox=node('section','','home');homeBox.id='home';homeBox.hidden=!homeView;app.prepend(homeBox);
-const home=createHome({host:homeBox,t,getLanguage:()=>language,languages,langNames:LANG_NAMES,variant:new URLSearchParams(window.location.search).get('home')==='list'?'list':'grid',
+const home=createHome({host:homeBox,t,getLanguage:()=>language,languages,langNames:LANG_NAMES,variant:new URLSearchParams(window.location.search).get('home')==='list'?'list':'grid',extra:()=>layerToggles.make('home'),
  onPick:key=>pickCategory(key),onAll:()=>showMap(false,false),onLanguage:l=>{langSelect.value=l;langSelect.dispatchEvent(new Event('change'));homeBox.querySelector<HTMLElement>('.lang-select')?.focus();}});
 const TABS:[string,string,string][]=[['home','navHome','M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5'],['map','navMap','M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11ZM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],['saved','navSaved','M6 3h12v18l-6-4-6 4Z'],['sheet','navSheet','M6 3h9l4 4v14H6ZM15 3v4h4M9 12h7M9 16h7']];
 const tabbar=node('nav','','tabbar');tabbar.id='tabbar';
@@ -365,7 +369,7 @@ mountNearby({places:()=>points,language:()=>language,location:()=>location,open:
 function adopt(data:ParsedPlaces,fitToData=false){
  $('notice').hidden=true;
  if(data.skipped)notify('skipped_rows',{n:data.skipped});
- rawData=data;points=applyOverrides(data,loadOverrides());limit=60; // admin demo: public edits from the panel (src/shared/overrides.ts)
+ rawData=data;points=applyOverrides(data,loadOverrides());layerCount=points.length;layerToggles.sync();limit=60; // admin demo: public edits from the panel (src/shared/overrides.ts)
  const hashId=new URLSearchParams(window.location.hash.slice(1)).get('place');
  if(currentPlace&&!points.some(p=>p.properties.id===hashId||p.properties.aliases?.includes(hashId||'')))closeDetail();
  resolveHash();
@@ -396,7 +400,6 @@ function loadGuide(){
  return guideRequest??=Promise.all([readPlaces(new URL('/data/arrels.geojson',window.location.href)),readPlaces(new URL('/data/more.geojson',window.location.href))])
   .then(async([arrels,city])=>{/* district filter: fill missing districts by point-in-polygon */const all=combineLayers(arrels,city);await ensureDistricts(all);return guideData=all;}) .catch(error=>{guideRequest=undefined;throw error;});
 }
-let showMore=loadShowMore();
 async function loadPoints(){
  const id=++loadingId;notify('loading');
  try{
@@ -427,7 +430,7 @@ async function loadBoundaries(){
 $('districts').addEventListener('change',()=>void loadBoundaries());
 // arrels-data: switch between the Arrels layer and Arrels + more places
 $<HTMLInputElement>('more-places').checked=showMore;
-$('more-places').addEventListener('change',()=>{showMore=$<HTMLInputElement>('more-places').checked;saveShowMore(showMore);if(guideData&&!new URLSearchParams(window.location.search).get('data'))adopt(selectLayer(guideData,showMore));});
+$('more-places').addEventListener('change',()=>setShowMore($<HTMLInputElement>('more-places').checked));
 // lane-e: print layout (src/print.ts) replaces the plain table; "My day" panel (src/route-view.ts)
 function printOptions(size:'A4'|'A6'):PrintOptions{
  const url=new URL(window.location.href);url.search='';url.hash='';
@@ -446,7 +449,7 @@ $('sheet-button').hidden=true; // the Hoja tab replaces it
 document.querySelector('.tools')?.prepend($('more-places').closest('label')!); // data layer toggle lives in the filter panel
 const chips=node('div','','map-chips');const mainEl=document.querySelector('main')!;
 for(const sel of ['.sm-entry','#week-button','.route-entry','#locate']){const b=mainEl.querySelector(sel);if(b)chips.append(b);}
-mainEl.append(chips);
+mainEl.append(chips);mainEl.append(layerToggles.make('map'));
 resolveHash();
 void loadPoints();
 if('serviceWorker' in navigator&&import.meta.env.PROD){
