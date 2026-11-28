@@ -466,6 +466,7 @@ export function renderPlaceCard(body: HTMLElement, ctx: CardContext): void {
   if (ctx.onSave) tools.append(saveButton(p.name, t, !!ctx.isSaved?.(p.id), on => ctx.onSave!(p.id, on)));
   top.append(tools);
   head.append(top, servicePills(p, t, true));
+  { const hs = placeHours(place, ctx.instant); if (hs.known && !hs.open) head.classList.add('tile-closed'); }
   const title = el('h1', '', p.name);
   title.id = 'detail-title';
   const address = el('p', 'pc-address');
