@@ -188,28 +188,40 @@ function renderPaper(points: Place[], area: Area, selection: SheetSelection) {
   if (data.unknownRows.length) {
     const section = el('section', '', 'sheet-note sheet-unknown');
     section.append(el('h2', copy.unknownTitle));
-    const list = el('ul');
+    const order: Need[] = ['food', 'hygiene', 'rest', 'storage', 'health', 'papers', 'dog', 'women', 'charge'];
+    const byNeed = new Map<Need, typeof data.unknownRows>();
     for (const entry of data.unknownRows) {
-      const p = entry.place.properties;
-      const item = el('li');
-      const name = el('strong');
-      name.append(sourceText(p.name));
-      const labels = entry.needs
-        .filter(need => need !== 'women' || !entry.audiences.includes('women'))
-        .map(need => copy[`need_${need}`]);
-      item.append(name);
-      if (labels.length) {
-        const needs = el('span', labels.join(isRtl(lang) ? '، ' : ', '), 'unknown-needs');
-        item.append(needs);
-      }
-      const contact = el('span', '', 'unknown-contact');
-      if (p.address) contact.append(sourceText(p.address));
-      if (p.phone) contact.append(phoneLine(p.phone, copy.phone));
-      if (contact.childElementCount) item.append(contact);
-      appendAccess(item, entry, lang);
-      list.append(item);
+      // Same labels as before; a place with several services is listed under each one.
+      let needs = entry.needs.filter(need => need !== 'women' || !entry.audiences.includes('women'));
+      if (!needs.length) needs = entry.needs;
+      for (const need of needs) byNeed.set(need, [...(byNeed.get(need) ?? []), entry]);
     }
-    section.append(list);
+    const groups = el('div', '', 'unknown-groups');
+    for (const need of [...order.filter(n => byNeed.has(n)), ...[...byNeed.keys()].filter(n => !order.includes(n))]) {
+      const entries = byNeed.get(need)!;
+      const group = el('section', '', 'unknown-group');
+      const head = el('h3', '', 'unknown-head');
+      head.append(needIcon(need), el('span', copy[`need_${need}`]), el('small', String(entries.length), 'unknown-count'));
+      const list = el('ul');
+      for (const entry of entries) {
+        const p = entry.place.properties;
+        const item = el('li', '', 'unknown-item');
+        const name = el('strong');
+        name.append(sourceText(p.name));
+        item.append(name);
+        if (p.address) {
+          const address = sourceText(p.address);
+          address.className = 'unknown-address';
+          item.append(address);
+        }
+        if (p.phone) item.append(phoneLine(p.phone, copy.phone));
+        appendAccess(item, entry, lang);
+        list.append(item);
+      }
+      group.append(head, list);
+      groups.append(group);
+    }
+    section.append(groups);
     paper.append(section);
   }
   if (data.papers) {
