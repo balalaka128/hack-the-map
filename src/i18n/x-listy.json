@@ -1,0 +1,24 @@
+{
+  "es": {
+    "map": "Mapa",
+    "day": "Día",
+    "pcShare": "Compartir lugar"
+  },
+  "ca": {
+    "map": "Mapa",
+    "day": "Dia",
+    "pcShare": "Comparteix el lloc"
+  },
+  "en": {
+    "pcShare": "Share place"
+  },
+  "fr": {
+    "pcShare": "Partager ce lieu"
+  },
+  "ar": {
+    "pcShare": "مشاركة المكان"
+  },
+  "ro": {
+    "pcShare": "Distribuie locul"
+  }
+}

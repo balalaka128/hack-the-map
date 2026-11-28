@@ -21,6 +21,7 @@ import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, 
 import { askPrintSize, glyphForPlace, mountPrint, numberItems, printNow, type PrintOptions } from './print'; // lane-e
 import { createRouteView } from './route-view'; // lane-e
 import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
+import './arrels3.css'; // arrels-visual-3: designer palette on every screen
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -77,10 +78,10 @@ function localize(){
  }
 }
 // lane-a: family shape with the real Arrels glyph (chips, list rows, legend)
-function shapeBadge(c:Category|undefined){const s=node('span','','chip-shape');s.innerHTML=glyphTile(c?.key||'info',{size:28});return s;}
+function shapeBadge(c:Category|undefined){const s=node('span','','chip-shape');s.innerHTML=glyphTile(c?.key||'info',{size:28,shape:'squircle'});return s;}
 function renderFamilyLegend(){
  const box=$('family-legend');box.replaceChildren();
- for(const f of families){const item=node('span');const icon=node('i');icon.innerHTML=glyphTile(config.categories.find(c=>c.family===f.key)?.key||'info',{size:22});item.append(icon,node('span',f.labels[language]));box.append(item);}
+ for(const f of families){const item=node('span');const icon=node('i');icon.innerHTML=glyphTile(config.categories.find(c=>c.family===f.key)?.key||'info',{size:22,shape:'squircle'});item.append(icon,node('span',f.labels[language]));box.append(item);}
 }
 // lane-d: filter panel (Arrels App-Filtros: sections of pill chips, "clear all" + "show N places")
 const CHECK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
@@ -139,7 +140,7 @@ function renderFam(){
  box.replaceChildren();
  const back=node('button','','fam-back');back.type='button';back.setAttribute('aria-label',t('famBack'));back.innerHTML=uiIcon('back',22,'#1F1D1A','ui-i');
  back.onclick=()=>{selected.clear();fx.subs.clear();filtersChanged();};
- const hd=node('div','','fam-title');const tile=node('span','','fam-tile');tile.innerHTML=glyphTile(main.key,{size:52});
+ const hd=node('div','','fam-title');const tile=node('span','','fam-tile');tile.innerHTML=glyphTile(main.key,{size:52,shape:'squircle'});
  const tx=node('div');tx.append(node('h1',title),node('p',t('famSub_'+main.key),'fam-sub'));hd.append(tile,tx);
  const fs=node('fieldset','','fam-choose');
  const subs=single?SUB_GROUPS[main.key]:undefined;

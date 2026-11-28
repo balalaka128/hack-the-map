@@ -5,7 +5,7 @@
 import { familyFor, categoryFor, type Family } from './config';
 
 export interface GlyphOptions { size?: number; color?: string }
-export interface TileOptions { size?: number }
+export interface TileOptions { size?: number; shape?: 'family' | 'squircle' }
 
 const arrels = {
   rest: 'M3 6v13M21 14v5M3 16h18M10 16v-5h8a3 3 0 0 1 3 3M4.5 12.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
@@ -50,10 +50,13 @@ export function glyphFamily(key: string): Family {
 
 /** Glyph inside its family shape (shape + colour = family, glyph = service); readable in black and white. */
 export function glyphTile(key: string, opts: TileOptions = {}): string {
-  return tileFor(key, glyphFamily(key), opts.size ?? 32);
+  return tileFor(key, glyphFamily(key), opts.size ?? 32, opts.shape);
 }
 
 /** Same tile for an explicit family (proportions of the Arrels set: glyph ~57% of the tile, 2.2 stroke, family border colour). */
-export function tileFor(key: string, f: Family, s = 32): string {
+const SQUIRCLE = 'M50 2C86 2 98 14 98 50S86 98 50 98 2 86 2 50 14 2 50 2Z';
+export function tileFor(key: string, f: Family, s = 32, shape: 'family' | 'squircle' = 'family'): string {
+  // The designer's icon set draws every family on one rounded shape (tiles/*.svg).
+  if (shape === 'squircle') return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true" focusable="false" data-glyph="${key}" data-shape="squircle"><path d="${SQUIRCLE}" fill="${f.color}" stroke="${f.border}" stroke-width="3" stroke-linejoin="round"/><g transform="translate(22.4 22.4) scale(2.3)" fill="none" stroke="${f.iconColor}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphPath(key)}"/></g></svg>`;
   return `<svg viewBox="0 0 32 32" width="${s}" height="${s}" aria-hidden="true" focusable="false" data-glyph="${key}" data-shape="${f.shape}"><path d="${f.path}" fill="${f.color}" stroke="${f.border}" stroke-width="1.2" stroke-linejoin="round"/><g transform="translate(6.9 6.9) scale(.76)" fill="none" stroke="${f.iconColor}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphPath(key)}"/></g></svg>`;
 }
