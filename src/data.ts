@@ -10,6 +10,16 @@ function isServiceAccess(value:unknown):value is ServiceAccess {
  const v=value as Partial<ServiceAccess>;
  return Array.isArray(v.audiences)&&v.audiences.every(isAudience)&&(v.referral_limit===''||v.referral_limit==='3_days_year');
 }
+/** Only Google Maps links are accepted: https www.google.com/maps/, maps.app.goo.gl, goo.gl/maps/. */
+export function safeGoogleMapsUrl(value:unknown):string {
+ if(typeof value!=='string')return '';
+ try{
+  const u=new URL(value.trim());
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+  const ok=(u.hostname==='www.google.com'&&u.pathname.startsWith('/maps/'))||u.hostname==='maps.app.goo.gl'||(u.hostname==='goo.gl'&&u.pathname.startsWith('/maps/'));
+  return ok?u.href:'';
+ }catch{return '';}
+}
 function place(row:Record<string,unknown>,coordinates?:unknown):Place {
  if(typeof row.name!=='string'||!row.name.trim()||typeof row.category!=='string'||!row.category.trim())throw new Error('invalid schema');
  const p=Object.fromEntries(fields.map(k=>[k,String(row[k]??'').trim()])) as unknown as Properties;
@@ -43,6 +53,7 @@ function place(row:Record<string,unknown>,coordinates?:unknown):Place {
    if(Array.isArray(value))p.appointment_hours[need]=value.filter((v):v is string=>typeof v==='string'&&Boolean(v));
   }
  }
+ const maps=safeGoogleMapsUrl(row.google_maps_url);if(maps)p.google_maps_url=maps;
  let coords:Coordinate|null=null;
  if(Array.isArray(coordinates)&&coordinates.length>=2&&coordinates[0]!==''&&coordinates[1]!==''&&coordinates[0]!=null&&coordinates[1]!=null) {
   const [lon,lat]=coordinates.map(Number);

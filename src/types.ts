@@ -13,5 +13,6 @@ export interface Properties {
  need_hours?:Partial<Record<Need,string|string[]>>;
  appointment_hours?:Partial<Record<Need,string[]>>;
  categories?:string[]; aliases?:string[]; sources?:string[];
+ google_maps_url?:string;
 }
 export interface Place { type:'Feature'; geometry:{type:'Point';coordinates:Coordinate}|null; properties:Properties }
