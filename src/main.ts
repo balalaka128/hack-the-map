@@ -7,6 +7,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
 import './arrels.css'; // arrels-visual
 import './place-card.css'; // lane-c
+import './motion.css'; import './motion'; // motion layer
 import { glyphTile } from './icons';
 import { config, families, familyFor, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
 import { initialLanguage, languages, translate } from './i18n';
