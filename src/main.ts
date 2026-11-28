@@ -10,6 +10,8 @@ import { initialLanguage, languages, translate } from './i18n';
 import { parseData, parseValues, filterPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
 import { getHours, placeHours, type HoursState } from './hours';
 import type { Place, Coordinate } from './types';
+import { askPrintSize, glyphForPlace, mountPrint, numberItems, printNow, type PrintOptions } from './print'; // lane-e
+import { createRouteView } from './route-view'; // lane-e
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -253,11 +255,15 @@ async function loadBoundaries(){
  }catch{notify('error');}
 }
 $('districts').addEventListener('change',()=>void loadBoundaries());
-function preparePrint(){
- const table=node('table');const head=node('thead');const tr=node('tr');for(const key of ['name','address','hours'])tr.append(node('th',t(key)));head.append(tr);table.append(head);const body=node('tbody');
- for(const p of shown){const row=node('tr');for(const text of [p.properties.name,p.properties.address,p.properties.hours_text||t('noHours')])row.append(node('td',text));body.append(row);}table.append(body);$('print-table').replaceChildren(table);
+// lane-e: print layout (src/print.ts) replaces the plain table; "My day" panel (src/route-view.ts)
+function printOptions(size:'A4'|'A6'):PrintOptions{
+ const url=new URL(window.location.href);url.search='';url.hash='';
+ return {items:numberItems(shown,glyphForPlace),size,lang:language,t,url:url.href,title:t('printListTitle'),total:shown.length};
 }
-$('print').onclick=()=>{preparePrint();window.print();};window.addEventListener('beforeprint',()=>{if(!document.body.classList.contains('sheet-active'))preparePrint();});
+$('print').onclick=async()=>{const size=await askPrintSize(t);if(size)await printNow(printOptions(size));};
+window.addEventListener('beforeprint',()=>{if(!document.body.classList.contains('sheet-active')&&!document.body.classList.contains('print-mode'))mountPrint(printOptions('A4'));});
+createRouteView({map,host:$('map').parentElement!,getPoints:()=>points,getLocation:()=>location,setLocation:c=>{location=c;render();},getLanguage:()=>language,t});
+// end lane-e
 function connection(){ $('offline').hidden=navigator.onLine; }
 window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();
 setInterval(()=>{if(!week.picked){render(true);if(currentPlace)fillDetail(currentPlace);}},60000);

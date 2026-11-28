@@ -1,0 +1,75 @@
+/* Print layout. Screen: nothing is shown. Print: only #print-root is visible when body.print-mode is set. */
+#print-root, .pd-backdrop { font-family: system-ui, -apple-system, "Segoe UI", Poppins, "Open Sans", sans-serif; }
+#print-root { display: none; }
+.pd-backdrop { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; padding: 12px; background: #1f1d1a99; }
+.pd-box { display: grid; gap: 10px; width: min(420px, 100%); padding: 18px; border-radius: 16px; background: #fff; color: #1f1d1a; }
+.pd-box h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.pd-choice, .pd-cancel { min-height: 48px; border: 1.5px solid #8a2003; border-radius: 12px; background: #fff; color: #8a2003; font-weight: 700; }
+.pd-choice:first-of-type { background: #8a2003; color: #fff; }
+.pd-cancel { border-color: #e7e2df; color: #5e5850; font-weight: 500; }
+.pd-box button:focus-visible { outline: 3px solid #1f1d1a; outline-offset: 2px; }
+
+@media print {
+  body.print-mode > :not(#print-root):not(style):not(script) { display: none !important; }
+  html:has(body.print-mode), body.print-mode { background: #fff; margin: 0; }
+  body.print-mode #print-root { display: block; }
+}
+@media print {
+  #print-root { color: #000; background: #fff; line-height: 1.25; font-size: 9pt; }
+  .pp-page { display: flex; flex-direction: column; gap: 2.5mm; break-after: page; break-inside: avoid; height: 274mm; overflow: hidden; }
+  .pp-page:last-child { break-after: auto; }
+  .pp-head { display: grid; gap: 1.5mm; border-bottom: 0.6mm solid #000; padding-bottom: 2mm; }
+  .pp-brand { display: flex; align-items: center; gap: 3mm; font-size: 12pt; }
+  .pp-brand img { height: 9mm; width: auto; }
+  .pp-slogan { margin-inline-start: auto; font-weight: 800; letter-spacing: 0.02em; }
+  .pp-head h1 { margin: 0; font-size: 17pt; line-height: 1.1; }
+  .pp-meta { display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 8.5pt; }
+  .pp-map { display: block; }
+  .pp-map-svg { display: block; width: 100%; height: auto; direction: ltr; }
+  .pp-map-svg text { font-family: system-ui, "Segoe UI", Poppins, sans-serif; }
+  .pp-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; }
+  .pp-table th { padding: 1mm 1.5mm; border-bottom: 0.5mm solid #000; text-align: start; font-size: 7pt; text-transform: uppercase; letter-spacing: 0; }
+  .pp-table td { padding: 1mm 1.5mm; border-bottom: 0.2mm solid #000; vertical-align: top; overflow-wrap: anywhere; }
+  .pp-table tr { break-inside: avoid; }
+  .pp-table th:nth-child(1) { width: 11mm; }
+  .pp-table th:nth-child(2) { width: 30%; }
+  .pp-table th:nth-child(3) { width: 27%; }
+  .pp-table th:nth-child(5) { width: 17mm; }
+  .pp-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .pp-table td.pp-name small, .pp-table td.pp-hours small { display: block; font-size: 7.5pt; }
+  .pp-table td.pp-hours strong { font-size: 10pt; }
+  .pp-badge { display: block; width: 8mm; height: 8mm; }
+  .pp-glyph-wrap svg { display: block; width: 6mm; height: 6mm; }
+  .pp-foot { display: flex; align-items: center; gap: 4mm; margin-top: auto; padding-top: 2mm; border-top: 0.6mm solid #000; }
+  .pp-qr { display: block; width: 22mm; height: 22mm; }
+  .pp-foot-text { display: grid; gap: 0.8mm; font-size: 8.5pt; }
+  .pp-url { font-weight: 700; word-break: break-all; unicode-bidi: isolate; text-align: start; }
+  .pp-slogan { unicode-bidi: isolate; }
+  .pp-112 { font-weight: 800; font-size: 11pt; }
+  .pp-pageno { margin-inline-start: auto; font-size: 8.5pt; white-space: nowrap; }
+
+  /* A6 pocket card: 95 x 138 mm of content */
+  .pp-a6 { font-size: 7pt; }
+  .pp-a6 .pp-page { height: 136mm; gap: 1.5mm; }
+  .pp-a6 .pp-head { gap: 0.8mm; padding-bottom: 1mm; }
+  .pp-a6 .pp-brand { font-size: 8pt; gap: 1.5mm; }
+  .pp-a6 .pp-brand img { height: 5mm; }
+  .pp-a6 .pp-head h1 { font-size: 11pt; }
+  .pp-a6 .pp-meta { font-size: 6pt; gap: 0 3mm; }
+  .pp-a6 .pp-table thead { display: none; }
+  .pp-a6 .pp-table, .pp-a6 .pp-table tbody { display: block; font-size: 7pt; }
+  .pp-a6 .pp-table tr { display: grid; grid-template-columns: 7mm 1fr 24mm 5mm; grid-template-areas: "n name hours g" "n addr hours g"; column-gap: 1mm; padding: 0.7mm 0; border-bottom: 0.2mm solid #000; }
+  .pp-a6 .pp-table td { border: 0; padding: 0; }
+  .pp-a6 .pp-clamp { -webkit-line-clamp: 3; }
+  .pp-a6 .pp-n { grid-area: n; } .pp-a6 .pp-name { grid-area: name; } .pp-a6 .pp-addr { grid-area: addr; font-size: 6.5pt; }
+  .pp-a6 .pp-hours { grid-area: hours; font-size: 6.5pt; } .pp-a6 .pp-glyph { grid-area: g; }
+  .pp-a6 .pp-hours strong { font-size: 8pt; }
+  .pp-a6 .pp-badge { width: 6.5mm; height: 6.5mm; }
+  .pp-a6 .pp-glyph-wrap svg { width: 4.5mm; height: 4.5mm; }
+  .pp-a6 .pp-qr { width: 17mm; height: 17mm; }
+  .pp-a6 .pp-foot { gap: 2mm; padding-top: 1mm; }
+  .pp-a6 .pp-foot-text { font-size: 6.5pt; }
+  .pp-a6 .pp-112 { font-size: 8pt; }
+  .pp-a6 .pp-pageno { font-size: 6pt; }
+  .pp-a6 .pp-slogan { font-size: 6.5pt; }
+}
