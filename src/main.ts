@@ -11,6 +11,7 @@ import { initialLanguage, languages, translate } from './i18n';
 import { parseData, parseValues, filterPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
 import { getHours, placeHours, type HoursState } from './hours';
 import type { Place, Coordinate } from './types';
+import { createSimpleMode, simpleEntryButton } from './simple-mode'; // lane-b
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -39,6 +40,9 @@ app.innerHTML=`
  <div id="detail-backdrop" hidden><section id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1"><button id="detail-close" class="close" data-label="close">×</button><div id="detail-body"></div></section></div>
  <div id="drop" hidden data-i18n="drop"></div><section id="print-table"></section>`;
 $('sheet-button').onclick=()=>{ window.location.hash='sheet'; };
+// lane-b: no-reading mode, entry button on the first screen
+const simpleMode=createSimpleMode({getPlaces:()=>points,getLanguage:()=>language,getLocation:()=>location,setLanguage:l=>{const s=$<HTMLSelectElement>('language');s.value=l;s.dispatchEvent(new Event('change'));}});
+document.querySelector('main')!.append(simpleEntryButton(translate(language,'sm_open_btn'),()=>simpleMode.open()));
 const sheetView = createSheetView();
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
 for(const lang of languages){const o=node('option',lang.toUpperCase());o.value=lang;$('language').append(o);}
