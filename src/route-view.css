@@ -1,5 +1,5 @@
 /* "My day" bottom sheet. Logical properties keep it correct in right-to-left languages. */
-.route-entry { position: absolute; z-index: 405; inset-block-start: 62px; inset-inline-start: 12px; min-height: 44px; padding: 0 16px; border: 1.5px solid #8a2003; border-radius: 22px; background: #8a2003; color: #fff; font-weight: 700; font-size: .9rem; box-shadow: 0 2px 8px #1f1d1a30; }
+.route-entry { position: absolute; z-index: 405; inset-block-start: 62px; inset-inline-start: 12px; min-height: 44px; padding: 0 16px; border: 1.5px solid #1F1D1A; border-radius: 22px; background: #1F1D1A; color: #fff; font-weight: 700; font-size: .9rem; box-shadow: 0 2px 8px #1f1d1a30; }
 .route-entry:focus-visible, .rp button:focus-visible, .rp select:focus-visible, .rp a:focus-visible { outline: 3px solid #1f1d1a; outline-offset: 2px; }
 .week-active .route-entry { display: none; }
 .rp { position: absolute; z-index: 1050; inset-inline: 0; inset-block-end: 0; display: flex; flex-direction: column; max-height: 80%; background: #fff; color: #1f1d1a; border: 1px solid #e7e2df; border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 22px #1f1d1a26; font-size: .95rem; line-height: 1.35; }
@@ -7,7 +7,7 @@
 .rp-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 6px 18px; }
 .rp-title { flex: 1; margin: 0; font-size: 1.2rem; }
 .rp-close, .rp-back { min-width: 44px; min-height: 44px; border: 0; border-radius: 22px; background: transparent; color: #1f1d1a; font-size: 1.6rem; }
-.rp-back { display: none; padding: 0 14px; font-size: .9rem; font-weight: 700; color: #8a2003; border: 1.5px solid #8a2003; }
+.rp-back { display: none; padding: 0 14px; font-size: .9rem; font-weight: 700; color: #1F1D1A; border: 1.5px solid #1F1D1A; }
 .rp-body { overflow: auto; padding: 0 18px 18px; display: grid; gap: 14px; align-content: start; }
 .rp-peek .rp-body { display: none; }
 .rp-peek .rp-back { display: inline-flex; align-items: center; }
@@ -19,23 +19,23 @@
 .rp-area { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; }
 .rp-area label { grid-column: 1 / -1; font-weight: 700; }
 .rp-area select { min-height: 44px; min-width: 0; padding: 0 10px; border: 1.5px solid #5e5850; border-radius: 12px; background: #fff; color: #1f1d1a; }
-.rp-near { min-height: 44px; padding: 0 14px; border: 1.5px solid #8a2003; border-radius: 12px; background: #fff; color: #8a2003; font-weight: 700; }
+.rp-near { min-height: 44px; padding: 0 14px; border: 1.5px solid #1F1D1A; border-radius: 12px; background: #fff; color: #1F1D1A; font-weight: 700; }
 .rp-note, .rp-date { margin: 0; color: #5e5850; }
 .rp-date { font-weight: 600; }
 .rp-date::first-letter { text-transform: uppercase; }
 .rp-steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .rp-step { display: grid; grid-template-columns: 58px 30px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid #e7e2df; }
 .rp-time { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.rp-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #8a2003; color: #fff; font-weight: 800; font-size: .85rem; }
+.rp-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1F1D1A; color: #fff; font-weight: 800; font-size: .85rem; }
 .rp-text { display: grid; gap: 2px; min-width: 0; }
 .rp-meta { display: inline-flex; align-items: center; gap: 4px; color: #5e5850; font-weight: 600; }
 .rp-meta .rp-glyph svg { width: 18px; height: 18px; }
 .rp-addr, .rp-window, .rp-walk { color: #5e5850; }
-.rp-tight { color: #8a2003; font-weight: 600; }
+.rp-tight { color: #1F1D1A; font-weight: 600; }
 .rp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.rp-primary, .rp-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #8a2003; font-weight: 700; text-decoration: none; font-size: .95rem; }
-.rp-primary { flex: 1 1 100%; background: #8a2003; color: #fff; }
-.rp-secondary { flex: 1 1 0; background: #fff; color: #8a2003; }
+.rp-primary, .rp-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1.5px solid #1F1D1A; font-weight: 700; text-decoration: none; font-size: .95rem; }
+.rp-primary { flex: 1 1 100%; background: #1F1D1A; color: #fff; }
+.rp-secondary { flex: 1 1 0; background: #fff; color: #1F1D1A; }
 .route-pin { background: none; border: 0; }
 .rp-pin { position: relative; display: block; width: 38px; height: 38px; }
 .rp-pin svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 2px #0006); }

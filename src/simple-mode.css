@@ -1,4 +1,4 @@
-.sm-entry{position:absolute;inset-block-start:64px;inset-inline-end:12px;inset-inline-start:auto;z-index:420;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:96px;min-height:88px;padding:8px 10px;background:#8a2003;color:#fff;border:3px solid #fff;border-radius:18px;box-shadow:0 3px 12px #0004}
+.sm-entry{position:absolute;inset-block-start:64px;inset-inline-end:12px;inset-inline-start:auto;z-index:420;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:96px;min-height:88px;padding:8px 10px;background:#1F1D1A;color:#fff;border:3px solid #fff;border-radius:18px;box-shadow:0 3px 12px #0004}
 .sm-entry:hover{background:#6e1a02}
 .sm-entry-icons{display:flex;gap:2px}
 .sm-entry-label{font-size:.78rem;font-weight:700;line-height:1.15;text-align:center}
@@ -16,11 +16,11 @@ body.sm-active{overflow:hidden}
 .sm-dots li{width:34px;height:34px;display:grid;place-items:center;border:3px solid #1f1d1a;font-weight:800;font-size:.95rem;border-radius:50%}
 .sm-dots li:nth-child(2){border-radius:8px}
 .sm-dots li:nth-child(3){border-radius:50% 50% 8px 8px}
-.sm-dots li.on{background:#8a2003;border-color:#8a2003;color:#fff}
+.sm-dots li.on{background:#1F1D1A;border-color:#1F1D1A;color:#fff}
 .sm-dots li.done{background:#1f1d1a;color:#fff}
 .sm-ask{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px 8px;flex-shrink:0}
 .sm-q{margin:0;font-size:1.7rem;line-height:1.15;letter-spacing:0;font-weight:800;outline:none}
-.sm-speaker{display:grid;place-items:center;flex-shrink:0;width:80px;height:80px;padding:0;border-radius:50%;background:#8a2003;color:#fff;border:3px solid #8a2003}
+.sm-speaker{display:grid;place-items:center;flex-shrink:0;width:80px;height:80px;padding:0;border-radius:50%;background:#1F1D1A;color:#fff;border:3px solid #1F1D1A}
 .sm-speaker:hover{background:#6e1a02}
 .sm-body{flex:1;min-height:0;overflow:auto;padding:4px 16px 12px;display:flex;flex-direction:column}
 .sm-foot{display:flex;gap:6px;justify-content:center;padding:8px 8px calc(10px + env(safe-area-inset-bottom));border-top:2px solid #e7e2df;flex-shrink:0}
@@ -34,9 +34,9 @@ body.sm-active{overflow:hidden}
 .sm-cap{font-size:.95rem;font-weight:700;line-height:1.15;text-align:center;color:#1f1d1a}
 
 .sm-where{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-.sm-here{display:flex;align-items:center;justify-content:center;gap:14px;background:#8a2003;color:#fff;border:3px solid #8a2003;border-radius:22px;font-size:1.5rem;font-weight:800;min-height:104px;flex-shrink:0}
+.sm-here{display:flex;align-items:center;justify-content:center;gap:14px;background:#1F1D1A;color:#fff;border:3px solid #1F1D1A;border-radius:22px;font-size:1.5rem;font-weight:800;min-height:104px;flex-shrink:0}
 .sm-here:hover{background:#6e1a02}.sm-here:disabled{opacity:.8}
-.sm-denied{display:flex;align-items:center;gap:10px;margin:0;font-weight:700;color:#8a2003}
+.sm-denied{display:flex;align-items:center;gap:10px;margin:0;font-weight:700;color:#1F1D1A}
 .sm-map{flex:1;min-height:200px;border:4px solid #1f1d1a;border-radius:18px;overflow:hidden;z-index:0}
 .sm-hint{display:flex;align-items:center;gap:8px;margin:0;font-size:.9rem;color:#5e5850;font-weight:600}
 .sm .leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;min-height:44px;min-width:44px}
@@ -53,7 +53,7 @@ div.sm-verdict{width:128px;margin:auto}
 .sm-when{display:flex;align-items:center;gap:10px;color:#1f1d1a}
 .sm-clock{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums}
 .sm-day{font-size:1.4rem;font-weight:800;border:3px solid #1f1d1a;border-radius:10px;padding:0 8px}
-.sm-go{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:104px!important;background:#8a2003;color:#fff;border:3px solid #8a2003;border-radius:22px;font-size:1.7rem;font-weight:800;text-decoration:none;margin-top:auto}
+.sm-go{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:104px!important;background:#1F1D1A;color:#fff;border:3px solid #1F1D1A;border-radius:22px;font-size:1.7rem;font-weight:800;text-decoration:none;margin-top:auto}
 .sm-go:hover{background:#6e1a02}
 .sm-place{margin:0;font-size:.95rem;color:#5e5850;font-weight:600;overflow-wrap:anywhere}
 .sm-none{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:700;margin:0}

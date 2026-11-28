@@ -4,8 +4,8 @@
 .pd-backdrop { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: flex-end; justify-content: center; padding: 12px; background: #1f1d1a99; }
 .pd-box { display: grid; gap: 10px; width: min(420px, 100%); padding: 18px; border-radius: 16px; background: #fff; color: #1f1d1a; }
 .pd-box h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.pd-choice, .pd-cancel { min-height: 48px; border: 1.5px solid #8a2003; border-radius: 12px; background: #fff; color: #8a2003; font-weight: 700; }
-.pd-choice:first-of-type { background: #8a2003; color: #fff; }
+.pd-choice, .pd-cancel { min-height: 48px; border: 1.5px solid #1F1D1A; border-radius: 12px; background: #fff; color: #1F1D1A; font-weight: 700; }
+.pd-choice:first-of-type { background: #1F1D1A; color: #fff; }
 .pd-cancel { border-color: #e7e2df; color: #5e5850; font-weight: 500; }
 .pd-box button:focus-visible { outline: 3px solid #1f1d1a; outline-offset: 2px; }
 

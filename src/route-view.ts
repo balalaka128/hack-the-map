@@ -96,7 +96,7 @@ export function createRouteView(deps: RouteDeps) {
     if (!located.length) return;
     const latlng = (s: RouteStep) => [s.place.geometry!.coordinates[1], s.place.geometry!.coordinates[0]] as [number, number];
     layer = L.layerGroup().addTo(map);
-    L.polyline(located.map(latlng), { color: '#8a2003', weight: 4, dashArray: '8 7', opacity: 0.95 }).addTo(layer);
+    L.polyline(located.map(latlng), { color: '#1F1D1A', weight: 4, dashArray: '8 7', opacity: 0.95 }).addTo(layer);
     steps.forEach((s, i) => {
       if (s.place.geometry) L.marker(latlng(s), { icon: pinIcon(s.place, i + 1), title: `${i + 1}. ${s.place.properties.name}`, alt: s.place.properties.name, zIndexOffset: 800 }).addTo(layer!);
     });

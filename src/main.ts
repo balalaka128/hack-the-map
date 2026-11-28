@@ -14,12 +14,13 @@ import { parseData, parseValues, partitionPlaces, sortPlaces, distance, type Par
 import { getHours, placeHours, type HoursState } from './hours';
 import type { Place, Coordinate } from './types';
 import { createSimpleMode, simpleEntryButton } from './simple-mode'; // lane-b
-import { renderPlaceCard } from './place-card'; // lane-c
+import { renderPlaceCard, accessBadge, saveButton, servicePills, hoursBlock, flagLines, uiIcon } from './place-card'; // lane-c
 import './filters.css'; // lane-d
 import { glyphSvg } from './icons'; // lane-d
 import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, decodeFilters, defaultFilters, hashParam, isWomenOnly, loadFilters, sameFilters, saveFilters, type FilterState } from './filters'; // lane-d
 import { askPrintSize, glyphForPlace, mountPrint, numberItems, printNow, type PrintOptions } from './print'; // lane-e
 import { createRouteView } from './route-view'; // lane-e
+import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -32,10 +33,12 @@ const t=(key:string,values:Record<string,string|number>={})=>translate(language,
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className='')=>{const e=document.createElement(tag);e.textContent=text;e.className=className;return e;};
 const app=$('app');
+const savedIds=new Set<string>((()=>{try{return JSON.parse(localStorage.getItem('saved')||'[]') as string[];}catch{return [];}})());
+const setSaved=(id:string,on:boolean)=>{on?savedIds.add(id):savedIds.delete(id);try{localStorage.setItem('saved',JSON.stringify([...savedIds]));}catch{/* storage may be disabled */}};
 // Structure contains no source/user data. All visible UI text comes from dictionaries.
 app.innerHTML=`
- <header><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters"><span aria-hidden="true">☷</span><span id="filters-count" class="filters-count" hidden></span></button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
- <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label><select id="language" data-label="language"></select></div>
+ <header><div class="top-row"><img class="brand" src="/arrels-logo.png" alt="Arrels Fundació" height="34"><select id="language" data-label="language"></select></div><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters"><span aria-hidden="true">☷</span><span id="filters-count" class="filters-count" hidden></span></button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
+ <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label></div>
  <section id="filters" hidden role="dialog" aria-modal="true" aria-labelledby="filters-title" tabindex="-1"><div class="f-head"><h1 id="filters-title" data-i18n="fTitle"></h1><button id="filters-close" class="f-close" data-label="fClose" type="button"><span aria-hidden="true">×</span></button></div><div class="f-body"><div id="categories" class="f-sections"></div><div class="tools">
  <label><input id="pick" type="checkbox"><span data-i18n="pickTime"></span></label><div id="time-controls" hidden><select id="day" data-label="day"></select><input id="time" type="time" value="15:00" data-label="time"></div>
  <label><input id="districts" type="checkbox"><span data-i18n="districts"></span></label>
@@ -44,7 +47,7 @@ app.innerHTML=`
  <button id="print" data-i18n="print"></button>
  </div></div><div class="f-foot"><button id="reset" class="f-reset" type="button" data-i18n="fReset"></button><button id="f-apply" class="f-apply" type="button"></button></div></section></header>
  <main><button id="week-button" data-i18n="timeButton" aria-expanded="false" aria-controls="week-bar"></button><div id="map" data-label="map"></div><button id="locate" class="locate" data-title="locate"><span aria-hidden="true">◎</span><span data-i18n="locate"></span></button>
- <section id="panel" class="panel"><div class="panel-heading"><button id="expand" data-label="expand" aria-expanded="false"><span class="handle" aria-hidden="true"></span><strong id="count" aria-live="polite"></strong></button></div><div id="list" class="list"></div><button id="more" data-i18n="more" hidden></button></section>
+ <section id="panel" class="panel"><div id="fam-head" class="fam-head" hidden></div><div class="panel-heading"><button id="expand" data-label="expand" aria-expanded="false"><span class="handle" aria-hidden="true"></span><strong id="count" aria-live="polite"></strong></button><button id="fam-map" class="fam-map" type="button" hidden></button></div><div id="list" class="list"></div><button id="more" data-i18n="more" hidden></button></section>
  <div id="legend" hidden></div><div id="family-legend"></div></main><section id="week-bar" hidden></section>
  <div id="notice" role="status" hidden></div><div id="offline" role="status" hidden data-i18n="offline"></div>
  <div id="detail-backdrop" hidden><section id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1"><button id="detail-close" class="close" data-label="close">×</button><div id="detail-body"></div></section></div>
@@ -55,7 +58,8 @@ const simpleMode=createSimpleMode({getPlaces:()=>points,getLanguage:()=>language
 document.querySelector('main')!.append(simpleEntryButton(translate(language,'sm_open_btn'),()=>simpleMode.open()));
 const sheetView = createSheetView();
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
-for(const lang of languages){const o=node('option',lang.toUpperCase());o.value=lang;$('language').append(o);}
+const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'English',fr:'Français',ar:'العربية',ro:'Română'};
+for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lang;$('language').append(o);}
 $('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
 function localize(){
  document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=t('search');
@@ -121,6 +125,40 @@ function renderCategories(focusKey?:string){
  updateFilterUi();
  if(focusKey)holder.querySelector<HTMLElement>(`[data-k="${CSS.escape(focusKey)}"]`)?.focus();
 }
+// arrels-visual-2: category screen (back, big family tile + title, choice tiles, access switch) like Arrels App-Datos-Alimentacion
+let famView=true,prevSel=false,famHelp=false;
+function renderFam(){
+ const has=selected.size>0;if(has&&!prevSel)famView=true;if(!has)famView=false;prevSel=has;
+ const on=has&&famView&&$('filters').hidden&&!week.active;
+ app.classList.toggle('fam-screen',on);app.classList.toggle('fam-selected',has);
+ const box=$('fam-head');box.hidden=!on;$('fam-map').hidden=!on;
+ if(!on){box.replaceChildren();return;}
+ const keys=config.categories.map(c=>c.key).filter(k=>selected.has(k));const main=categoryFor(keys[0])!;const fam=familyFor(main.family);
+ app.style.setProperty('--fam',fam.color);app.style.setProperty('--fam-ink',fam.iconColor);
+ const single=keys.length===1;const title=single?main.labels[language]:fam.labels[language];
+ box.replaceChildren();
+ const back=node('button','','fam-back');back.type='button';back.setAttribute('aria-label',t('famBack'));back.innerHTML=uiIcon('back',22,'#1F1D1A','ui-i');
+ back.onclick=()=>{selected.clear();fx.subs.clear();filtersChanged();};
+ const hd=node('div','','fam-title');const tile=node('span','','fam-tile');tile.innerHTML=glyphTile(main.key,{size:52});
+ const tx=node('div');tx.append(node('h1',title),node('p',t('famSub_'+main.key),'fam-sub'));hd.append(tile,tx);
+ const fs=node('fieldset','','fam-choose');
+ const subs=single?SUB_GROUPS[main.key]:undefined;
+ fs.append(node('legend',subs?t('fDepth_'+main.key):t('famQuestion')));
+ const grid=node('div','','fam-grid');
+ const tileBtn=(label:string,pressed:boolean,fn:()=>void)=>{const b=node('button','','fam-choice');b.type='button';b.setAttribute('aria-pressed',String(pressed));if(pressed){const c=node('span','','fam-check');c.innerHTML=CHECK;b.append(c);}b.append(label);b.onclick=()=>{fn();filtersChanged();};return b;};
+ if(subs)for(const sub of subs)grid.append(tileBtn(t(subLabelKey(sub)),fx.subs.has(sub),()=>toggleIn(fx.subs,sub)));
+ else for(const c of config.categories.filter(c=>c.family===main.family))grid.append(tileBtn(c.labels[language],selected.has(c.key),()=>{if(selected.has(c.key)){selected.delete(c.key);for(const x of SUB_GROUPS[c.key]??[])fx.subs.delete(x);}else selected.add(c.key);}));
+ fs.append(grid);
+ const sw=node('button','','fam-switch');sw.type='button';sw.setAttribute('role','switch');sw.setAttribute('aria-checked',String(fx.direct));
+ sw.append(node('span',t('famDirectOnly')),node('span','','fam-knob'));sw.onclick=()=>{fx.direct=!fx.direct;filtersChanged();};
+ const help=node('div','','fam-help');const hb=node('button','','fam-help-btn');hb.type='button';hb.setAttribute('aria-expanded',String(famHelp));
+ hb.innerHTML=uiIcon('info',20,'#1F1D1A','ui-i');hb.append(node('span',t('famHelpTitle')));
+ const chev=node('span','','fam-chev');chev.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';hb.append(chev);
+ hb.onclick=()=>{famHelp=!famHelp;renderFam();};help.append(hb);if(famHelp)help.append(node('p',t('famHelpBody')));
+ box.append(back,hd,fs,sw,help);
+ $('fam-map').textContent=t('famMap');
+}
+$('fam-map').onclick=()=>{famView=false;render();};
 function updateFilterUi(){
  const n=activeCount(fx);const badge=$('filters-count');badge.textContent=String(n);badge.hidden=!n;
  $('filters-button').setAttribute('aria-label',t('filters')+(n?` (${t('fActive',{n})})`:''));
@@ -140,7 +178,7 @@ function applyFilters(next:FilterState){
 syncControls();
 function setFiltersOpen(open:boolean){
  $('filters').hidden=!open;$('filters-button').setAttribute('aria-expanded',String(open));document.body.classList.toggle('filters-open',open);
- if(open)$('filters').focus();else $('filters-button').focus();
+ if(open)$('filters').focus();else{$('filters-button').focus();render();}
 }
 const map=L.map('map',{zoomControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
 L.control.zoom({position:'bottomright',zoomInTitle:t('zoomIn'),zoomOutTitle:t('zoomOut')}).addTo(map);
@@ -169,6 +207,7 @@ function render(timeOnly=false){
  const instant=at();
  app.classList.toggle('week-active',week.active);
  $('panel').hidden=week.active;
+ renderFam();
  const states=new Map<string,HoursState>();
  const lookup=(value:string)=>{
   let status=states.get(value);
@@ -197,10 +236,15 @@ function render(timeOnly=false){
  {const m=shown.filter(p=>pinnedSet.has(p)).length,n=shown.length-m;$('count').textContent=m?t('countMatch',{n,m}):activeCount(fx)?t('countAll',{n}):t('count',{n});updateFilterUi();}$('list').replaceChildren();
  if(!shown.length||shown.every(p=>pinnedSet.has(p)))$('list').append(node('p',t('empty'),'empty')); // lane-d: pinned social services still follow
  for(const p of shown.slice(0,limit)){
-  const b=node('button','','place-row');const c=categoryForPlace(p);b.style.setProperty('--family',familyForPlace(p).color);
-  const top=node('span','','row-category');top.append(shapeBadge(c),node('span',categoryName(p)));b.append(top,node('strong',p.properties.name),node('span',p.properties.address,'address'));
+  const b=node('article','','place-row');const fam=familyForPlace(p);b.style.setProperty('--family',fam.color);
+  const badge=accessBadge(p.properties,t);const save=saveButton(p.properties.name,t,savedIds.has(p.properties.id),on=>setSaved(p.properties.id,on));
+  const nameBtn=node('button',p.properties.name,'place-name');nameBtn.type='button';nameBtn.onclick=e=>{e.stopPropagation();openPlace(p);};
+  const h=node('h3');h.append(nameBtn);const top=node('div','',badge?'pc-top':'pc-top pc-top-name');if(badge)top.append(badge,save);else top.append(h,save);const addr=node('p','','address');addr.innerHTML=uiIcon('pin',17,'#5E5850','ui-i ui-pin');addr.append(p.properties.address);
+  b.append(top,...(badge?[h]:[]),addr,servicePills(p.properties,t));
+  const hb=hoursBlock(p,{language,t,instant},5);if(hb)b.append(hb);
+  const fl=flagLines(p,t);if(fl)b.append(fl);
   if(isWomenOnly(p))b.append(node('span',t('womenOnlyMark'),'women-label'));if(pinnedSet.has(p))b.append(node('span',t('alwaysShown'),'pinned-label')); // lane-d
-  const status=hoursBadge(p,instant,state(p));if(status)b.append(status);const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));
+  const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));
   if(!p.geometry)b.append(node('span',t('noCoordinates'),'muted'));
   b.onclick=()=>openPlace(p);$('list').append(b);
  }
@@ -226,7 +270,7 @@ function safeLink(url:string){try{const parsed=new URL(url);return ['https:','ht
 function link(text:string,href:string){const a=node('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
 // lane-c: place card lives in place-card.ts
 function fillDetail(p:Place){
- renderPlaceCard($('detail-body'),{place:p,points,language,t,instant:at(),location,open:q=>openPlace(q),pageUrl:window.location.origin+window.location.pathname+window.location.search});
+ renderPlaceCard($('detail-body'),{place:p,points,language,t,instant:at(),location,open:q=>openPlace(q),pageUrl:window.location.origin+window.location.pathname+window.location.search,isSaved:id=>savedIds.has(id),onSave:setSaved});
 }
 function openPlace(p:Place,fromHash=false){
  if(!currentPlace)lastFocus=document.activeElement as HTMLElement;currentPlace=p;fillDetail(p);$('detail-backdrop').hidden=false;
