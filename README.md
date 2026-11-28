@@ -1,36 +1,36 @@
-# Карта мест помощи
+# Map of Help Locations
 
-Статическое приложение: Vite + TypeScript, Leaflet, PapaParse, opening_hours. Сервер и ключи не нужны. Python 3.12; обработчики используют стандартную библиотеку, тесты — pytest.
+A static app: Vite + TypeScript, Leaflet, PapaParse, opening_hours. No server or API keys required. Python 3.12; handlers use the standard library, tests use pytest.
 
-## Своя таблица за 10 минут
+## Your own table in 10 minutes
 
-1. Один раз установите зависимости из своего локального кэша: `npm install --offline`, `uv sync`. Если кэша нет, установка требует отдельно разрешённого доступа к реестрам: `npm install`, `uv sync --offline=false`. Сборка приложения и данных затем работает без сети.
-2. Запустите `npm run dev`. В Filters → Import CSV / GeoJSON выберите файл или перетащите его в окно. Минимальный CSV:
+1. Install the dependencies once from your local cache: `npm install --offline`, `uv sync`. If there is no cache, installation requires separately approved access to the registries: `npm install`, `uv sync --offline=false`. After that, building the app and the data works offline.
+2. Run `npm run dev`. In Filters → Import CSV / GeoJSON, choose a file or drag it into the window. Minimal CSV:
 
    ```csv
    name,lat,lon,category,address,opening_hours,direct_access
    Example,41.385,2.173,food,Example address,Mo-Su 12:00-14:00,true
    ```
 
-3. Остальные колонки соответствуют единой схеме из задания. `direct_access`: `true`, `false` или пусто. Пустые координаты сохраняют место в списке. `opening_hours` — OSM, время рассчитывается для Europe/Madrid.
-4. Для постоянной замены положите FeatureCollection в `public/data/points.geojson`. Для внешнего файла используйте `?data=<URL-кодированный URL>`; внешний сервер должен разрешать CORS. Импортированные файлы живут в памяти вкладки, не отправляются на сервер и не заменяют постоянный offline-набор.
-5. Новые категории добавляйте только в `src/config.ts`: ключ, значок, цвет, пять подписей. Категории, отсутствующие в конфиге, отображаются под исходным ключом. Новая локаль: JSON в `src/i18n/`, регистрация в `src/i18n.ts`, тип и подписи категорий в `src/config.ts`.
+3. The remaining columns follow the single schema from the assignment. `direct_access`: `true`, `false`, or empty. Empty coordinates keep the place in the list. `opening_hours` is OSM format; times are computed for Europe/Madrid.
+4. For a permanent replacement, put a FeatureCollection in `public/data/points.geojson`. For an external file, use `?data=<URL-encoded URL>`; the external server must allow CORS. Imported files live in the tab's memory, are never sent to a server, and do not replace the permanent offline dataset.
+5. Add new categories only in `src/config.ts`: key, icon, color, five labels. Categories missing from the config are displayed under their original key. A new locale: JSON in `src/i18n/`, registration in `src/i18n.ts`, type and category labels in `src/config.ts`.
 
-## Данные
+## Data
 
-`npm run data` или `uv run python tools/build.py` создаёт `public/data/points.geojson` и `districts.geojson` из `data/raw/`, ручных правок в `data/manual/` и локального кэша геокодирования. После сборки `npm run data` проверяет каждую OSM-строку настоящей библиотекой opening_hours через `scripts/check-hours.mjs`. По умолчанию сеть не используется. `tools/sources.yaml` — JSON-подмножество YAML 1.2: редактируется без дополнительной Python-библиотеки. В нём задаются источники, категории, включающие и исключающие фильтры.
+`npm run data` or `uv run python tools/build.py` builds `public/data/points.geojson` and `districts.geojson` from `data/raw/`, manual edits in `data/manual/`, and the local geocoding cache. After building, `npm run data` checks every OSM hours string with the real opening_hours library via `scripts/check-hours.mjs`. The network is not used by default. `tools/sources.yaml` is a JSON subset of YAML 1.2: it can be edited without an extra Python library. It defines sources, categories, include and exclude filters.
 
-Arrels: 11 файлов разделов; `index.html` пропускается. Категории разделов задаются в `tools/arrels_guia.py`. Все места Arrels имеют `direct_access=true` по условиям задания; ограничения из раздела и карточки сохраняются в `notes` (включая лимит трёх посещений муниципальных столовых). Название, адрес и часы не переводятся. Дата источника сохраняется; отсутствующая дата остаётся пустой.
+Arrels: 11 section files; `index.html` is skipped. Section categories are defined in `tools/arrels_guia.py`. All Arrels places have `direct_access=true` per the assignment terms; restrictions from the section and the card are stored in `notes` (including the limit of three self-directed visits to municipal canteens). Name, address, and hours are not translated. The source date is preserved; a missing date stays empty.
 
-Без координат используется стандартное GeoJSON `geometry: null`, а не ложная точка `[0,0]`. Отчёты для ручной работы: `data/out/needs_geocoding.csv`, `data/out/hours_unparsed.csv`, `data/out/skipped.csv`. Пустые названия фонтанов заполняются «Font d'aigua» и адресом, остальных городских записей — названием набора и адресом. Пустая категория исключает запись. Импорт в браузере пропускает плохие строки и показывает их число (`skipped_rows`, английский черновик). Исправления для Arrels вносите в исходные CSV в `data/manual/`. Следующая сборка обновит карту, листки и отчёты.
+Places without coordinates use standard GeoJSON `geometry: null` instead of a fake point `[0,0]`. Reports for manual work: `data/out/needs_geocoding.csv`, `data/out/hours_unparsed.csv`, `data/out/skipped.csv`. Empty fountain names are filled with «Font d'aigua» and the address; other city records get the dataset name and the address. An empty category excludes the record. Browser import skips bad rows and shows their count (`skipped_rows`, English draft). Make Arrels fixes in the source CSVs in `data/manual/`. The next build will update the map, sheets, and reports.
 
-`uv run python tools/geocode.py` применяет только `data/cache/geocode.json`. Единственный сетевой режим — явный `uv run python tools/geocode.py --online`: Nominatim, пауза не менее секунды, поиск в пределах Барселоны, кэш результатов. Сбой сети оставляет точку без координат. Этот режим при разработке не запускался.
+`uv run python tools/geocode.py` applies only `data/cache/geocode.json`. The only network mode is the explicit `uv run python tools/geocode.py --online`: Nominatim, a pause of at least one second, search limited to Barcelona, result caching. A network failure leaves the point without coordinates. This mode was not run during development.
 
-Дубли: нормализованное название и расстояние ≤50 м. Arrels имеет приоритет; дополнительные категории сохраняются в `categories`, старые ID — в `aliases`, источники — в `sources`. Координаты округлены до шести знаков. Распознаются недельные расписания и явно заданные сезонные периоды. Условия, праздничные исключения и неясные фрагменты остаются неразобранными. Астрономические выражения sunrise/sunset/dawn/dusk в интерфейсе считаются неизвестными; их нельзя безопасно оценивать текущим календарным адаптером.
+Duplicates: normalized name and distance ≤50 m. Arrels takes priority; extra categories are kept in `categories`, old IDs in `aliases`, sources in `sources`. Coordinates are rounded to six decimal places. Weekly schedules and explicitly specified seasonal periods are recognized. Conditions, holiday exceptions, and unclear fragments remain unparsed. The astronomical expressions sunrise/sunset/dawn/dusk are treated as unknown in the UI; they cannot be safely evaluated by the current calendar adapter.
 
-Границы 73 barris собираются из WKT `barris.csv`, ZIP не используется. Слой выключен по умолчанию. Для раскраски положите `public/data/district_values.csv` с колонками `neighbourhood_code,value,label` или импортируйте его отдельной кнопкой. Код района сравнивается без ведущих нулей.
+The boundaries of the 73 barris are assembled from WKT in `barris.csv`; no ZIP is used. The layer is off by default. For coloring, put `public/data/district_values.csv` with columns `neighbourhood_code,value,label`, or import it with a separate button. The neighbourhood code is compared without leading zeros.
 
-## Проверки и публикация
+## Checks and deployment
 
 ```sh
 uv run pytest
@@ -38,15 +38,15 @@ npm test
 npm run build
 ```
 
-Для дополнительной проверки чужого часового пояса: `TZ=America/New_York npm test`. Сборка проверяет TypeScript, создаёт service worker с хешем версии и считает сжатый размер офлайн-копии, включая `points.geojson`, `areas.json` и `gaps.json`. Подробные полигоны для карты и тайлы загружаются отдельно. Лимит — 300 КиБ Brotli; размер gzip выводится отдельно. Хостинг должен отдавать Brotli для этого лимита.
+For an extra check in a foreign time zone: `TZ=America/New_York npm test`. The build checks TypeScript, creates a service worker with a version hash, and measures the compressed size of the offline copy, including `points.geojson`, `areas.json`, and `gaps.json`. Detailed polygons for the map and tiles are loaded separately. The limit is 300 KiB Brotli; the gzip size is reported separately. The hosting must serve Brotli for this limit.
 
-Service worker включён только в production-сборке, на HTTPS или localhost. Для проверки: `npm run build`, затем `python3 -m http.server 4173 --directory dist`. После первой загрузки дождитесь активации service worker, перезагрузите страницу, отключите сеть и проверьте список/карточки. Приложение и постоянный набор точек предзагружаются; подложка сохраняется по мере просмотра, максимум 80 тайлов. Произвольные внешние `?data`-наборы не кэшируются. При нехватке места кэш тайлов может быть очищен браузером.
+The service worker is enabled only in the production build, on HTTPS or localhost. To verify it: `npm run build`, then `python3 -m http.server 4173 --directory dist`. After the first load, wait for the service worker to activate, reload the page, go offline, and check the list/cards. The app and the permanent set of points are preloaded; the basemap is cached as you browse, up to 80 tiles. Arbitrary external `?data` sets are not cached. When space runs out, the tile cache may be evicted by the browser.
 
-На телефоне панель раскрывается кнопкой или свайпом за ручку; список выдаётся порциями по 60. В арабском режиме включён RTL, переводы `fr` и `ar` пока английские с `_todo: true`. Дополнительные английские подписи отмечены массивом `_draftKeys` во всех словарях. Печать — A4, карта и таблица отфильтрованных мест, таблица продолжается на следующих страницах при необходимости.
+On a phone, the panel expands via a button or a swipe on the handle; the list is served in portions of 60. Arabic mode enables RTL; the `fr` and `ar` translations are still English with `_todo: true`. Additional English labels are marked by the `_draftKeys` array in every dictionary. Printing is A4: the map and the table of filtered places; the table continues onto the following pages if needed.
 
-`npm run deploy` / `npm run deploy:prod` используют установленный Vercel CLI. Эти команды здесь не выполнялись. Деплой не запускает обновление данных; GeoJSON должен быть собран заранее.
+`npm run deploy` / `npm run deploy:prod` use the installed Vercel CLI. These commands were not run here. Deploy does not trigger a data update; the GeoJSON must be built beforehand.
 
-## Проверка телефона
+## Phone check
 
 ```sh
 npm run build
@@ -54,37 +54,27 @@ npm run build
 node scripts/check-phone.mjs http://127.0.0.1:4318 data/out/phone-check
 ```
 
-Скрипт использует WebKit из `PW_PATH` (по умолчанию `/home/claude/Projects/my-route-hackathon/node_modules/playwright-core`), пишет видео, кадры a–k и `results.json`, возвращает 1 при любой ошибке. Playwright в зависимости проекта не добавлен. Файлы импорта берутся из соседней папки `../proverka/`, указанной в задании. `CHECK_PHONE_LOCAL_ONLY=1` блокирует внешний трафик, в том числе worker-запросы; проверка настоящих загруженных тайлов в этом режиме ожидаемо не пройдёт без кэша.
+The script uses WebKit from `PW_PATH` (default `/home/claude/Projects/my-route-hackathon/node_modules/playwright-core`), writes a video, frames a–k, and `results.json`, and returns 1 on any error. Playwright is not added as a project dependency. Import files are taken from the neighboring folder `../proverka/`, as specified in the assignment. `CHECK_PHONE_LOCAL_ONLY=1` blocks external traffic, including worker requests; in this mode, checking real downloaded tiles will expectedly fail without a cache.
 
-Подложка: OSM, резерв HOT с собственной атрибуцией. Цвет приглушён только на панели тайлов; категории сохраняют свои цвет и значок.
+Basemap: OSM, with HOT as a fallback and its own attribution. The color is muted only on the tiles panel; categories keep their color and icon.
 
 ## Sheet for the first days
 
-Откройте **My list as PDF** на карте или перейдите к `#sheet`. Выберите язык получателя, один из 73 barris, потребности и первый день. Для каждой потребности и каждого дня листок показывает до трёх открытых мест в пределах 45 минут пешком от центроида barri. Если поблизости ничего нет, остаётся одно ближайшее открытое место. Порог применяется до округления минут. Из совпадающих записей выбирается услуга с самым ранним подтверждённым открытием в этот день. Переключатель под потребностями добавляет услуги для людей, употребляющих наркотики. По умолчанию он выключен. Услуги для женщин появляются при выборе потребности «Для женщин». Если у услуги оба условия, нужны оба выбора. Эти же правила действуют для списка без проверенных часов. У муниципальных столовых указан предел самостоятельных посещений. Зарядка и Wi-Fi берутся из данных городских библиотек. Время пути оценивается от центра выбранного barri с поправкой ×1,3 на непрямой путь, при скорости 4,5 км/ч.
+Open **Make a sheet** on the map or go to `#sheet`. Choose the recipient's language, one of the 73 barris, the needs, and the first day. For each need and each day, the sheet shows up to three open places within 45 minutes on foot of the barri centroid. If there is nothing nearby, the single nearest open place is shown. The threshold is applied before rounding the minutes. Among matching records, the service with the earliest confirmed opening on that day is selected. The toggle below the needs adds services for people who use drugs. It is off by default. Services for women appear when the need «For women» is selected. If a service has both conditions, both selections are required. The same rules apply to the list without verified hours. Municipal canteens show the limit on self-directed visits. Charging and Wi-Fi come from the city library data. Travel time is estimated from the center of the selected barri with a ×1.3 adjustment for indirect routes, at a speed of 4.5 km/h.
 
-**Print** печатает листок на A4. **Send link** вызывает системное меню отправки или копирует ссылку. Формат фрагмента — `#s=<язык>.<код barri>.<потребности через запятую>.<YYYY-MM-DD>`, например `#s=ar.1.food,rest.2026-11-28`. Если включены услуги для людей, употребляющих наркотики, в конце ссылки добавляется `.d`, например `#s=es.1.food.2026-11-22.d`. Прежние ссылки открываются с выключенным переключателем. Дата закреплена в часовом поясе Europe/Madrid. На устройстве получателя первое открытие требует подключения. После загрузки приложения и активации service worker листок можно открыть и перезагрузить без сети. Ссылка использует штатные данные Arrels даже при импорте другой карты.
+**Print** prints the sheet on A4. **Send link** invokes the system share menu or copies the link. The fragment format is `#s=<language>.<barri code>.<needs, comma-separated>.<YYYY-MM-DD>`, for example `#s=ar.1.food,rest.2026-11-28`. If services for people who use drugs are enabled, `.d` is appended to the end of the link, for example `#s=es.1.food.2026-11-22.d`. Older links open with the toggle off. The date is pinned to the Europe/Madrid time zone. On the recipient's device, the first opening requires a connection. After the app is loaded and the service worker is activated, the sheet can be opened and reloaded offline. The link uses the standard Arrels data even if another map is imported.
 
-- В [coordinates.csv](data/manual/coordinates.csv) укажите адрес из гида, широту, долготу, точность и комментарий. `address` означает конкретный адрес, `approx_street` — ориентир на улице или площади. Варианты написания улицы сопоставляются при сборке.
-- В [arrels_hours.csv](data/manual/arrels_hours.csv) укажите ID карточки, название, исходный текст, интервал OSM, признак записи и основание. Признак записи относится к конкретной услуге и интервалу. Значение из ручной таблицы имеет приоритет для этой строки. При склейке нескольких услуг сохраняйте исходный текст и проверяйте, к какой услуге относится интервал. Оставьте поле пустым, если конец интервала, день или услуга неизвестны.
-- Правила девяти потребностей находятся в [need_rules.json](tools/need_rules.json). Выражения для аудитории услуги и лимита посещений редактируются в [access_rules.json](tools/access_rules.json). Сборка проверяет текст каждой исходной карточки перед объединением мест. Поле `service_access` сохраняет отличающиеся условия для конкретной потребности и расписания. Ограничения указаны в отчёте отдельными справочными колонками. У многопрофильных центров поле `need_hours` хранит подтверждённые расписания по услугам. После правок выполните `npm run data`. Сводный отчёт для сотрудников — [arrels_gaps.csv](data/out/arrels_gaps.csv), его копия для интерфейса — `public/data/gaps.json`.
-- В [sheet.json](src/i18n/sheet.json) испанский, каталанский и английский тексты предоставлены командой. Французский, арабский и румынский отмечены `_review` и ожидают проверки носителями. В интерфейсе сотрудника новые французские и арабские подписи пока английские.
-- **Time of the week** сворачивает список и один раз подбирает масштаб для точек Arrels в выбранных категориях. Каждое место получает свой маркер. Открытые места подсвечены, закрытые и места без часов показаны бледно. При закрытии шкалы возвращается обычная карта со списком и группировкой маркеров. Знаменатель учитывает места с известными часами в выбранных категориях. Ползунок и ручной выбор дня используют одну неделю с понедельника по воскресенье по времени Барселоны.
+- In [coordinates.csv](data/manual/coordinates.csv), provide the address from the guide, latitude, longitude, accuracy, and a comment. `address` means a specific address, `approx_street` a landmark on a street or square. Street spelling variants are matched at build time.
+- In [arrels_hours.csv](data/manual/arrels_hours.csv), provide the card ID, title, source text, OSM interval, record flag, and rationale. The record flag refers to a specific service and interval. The value from the manual table takes priority for that row. When several services are merged, keep the source text and check which service the interval belongs to. Leave the field empty if the end of the interval, the day, or the service is unknown.
+- The rules for the nine needs are in [need_rules.json](tools/need_rules.json). The expressions for the service audience and the visit limit are edited in [access_rules.json](tools/access_rules.json). The build checks the text of every source card before merging places. The `service_access` field stores conditions that differ for a specific need and schedule. Restrictions are listed in the report as separate reference columns. For multi-service centers, the `need_hours` field stores confirmed schedules per service. After edits, run `npm run data`. The summary report for staff is [arrels_gaps.csv](data/out/arrels_gaps.csv); its copy for the UI is `public/data/gaps.json`.
+- In [sheet.json](src/i18n/sheet.json), the Spanish, Catalan, and English texts were provided by the team. French, Arabic, and Romanian are marked `_review` and await review by native speakers. In the staff interface, the new French and Arabic labels are still English.
+- **Time of the week** collapses the list and fits the zoom once for the Arrels points in the selected categories. Every place gets its own marker. Open places are highlighted; closed places and places without hours are shown pale. Closing the scale returns the regular map with the list and marker clustering. The denominator counts places with known hours in the selected categories. The slider and manual day selection use one week from Monday to Sunday in Barcelona time.
 
-Для видеопроверки после сборки запустите preview и в другом терминале выполните:
+For a video check, after building run the preview and, in another terminal, run:
 
 ```sh
 ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4319 --strictPort
 node scripts/semka-listok.mjs http://127.0.0.1:4319 ../kontsept-a/semka
 ```
 
-Скрипт сохраняет WebM, кадры телефона 390×844, арабский и испанский печатные кадры и `results.json`. Он проверяет копирование ссылки, её перезагрузку в офлайн-режиме и время на карте. В Linux-сборке WebKit без системного модуля TLS реальные тайлы OpenStreetMap для съёмки получает HTTPS-транспорт Playwright.
-
-## Panel (demo admin)
-
-[Panel](/admin.html) is a separate page (`admin.html`, code in `src/admin/`, strings in `src/i18n/x-admin.json`) that follows the designer's five screens: Entidades, Editar, Revisión, Entidad, Usuarios. It is a demo: no real login, roles are a switch at the top, and everything is stored in this browser only (`localStorage` key `htm-overrides-v1`, schema in `src/shared/overrides.ts`).
-
-- Published edits of hours, services and a public note appear in the app place card at once; a second app tab updates through the `storage` event. Private notes and the internal contact fields stay in the panel and are never applied to a place.
-- Entity changes wait in the review screen; the app keeps the old version until the team approves.
-- Export/import JSON buttons in the panel move the demo data between browsers.
-- The panel is left out of the offline precache and the 380 KiB budget (`scripts/build-sw.mjs`, `scripts/check-size.mjs`).
-- Checks: `node scripts/shots-admin.mjs <url> <dir>` (screens at 1280 and 390), `node scripts/demo-admin-live.mjs <url> <dir>` (an edit in the panel shows in the open app tab).
+The script saves a WebM, phone frames 390×844, Arabic and Spanish print frames, and `results.json`. It checks link copying, its offline reload, and the time on the map. In the Linux WebKit build without a system TLS module, the real OpenStreetMap tiles for recording are fetched via Playwright's HTTPS transport.
