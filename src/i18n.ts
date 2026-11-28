@@ -14,7 +14,8 @@ export const dictionaries:Record<Language,Dict>=Object.fromEntries(languages.map
 export function initialLanguage():Language {
  let saved:string|null=null;try {saved=localStorage.getItem('language');}catch{/* storage may be disabled */}
  const preferred=saved||navigator.language.split('-')[0];
- return languages.includes(preferred as Language)?preferred as Language:'es';
+ // Spanish is the default (the Arrels guide language); only an explicit choice or a ca/fr/ar/ro browser changes it.
+ return languages.includes(preferred as Language)&&(saved||preferred!=='en')?preferred as Language:'es';
 }
 export function translate(lang:Language,key:string,values:Record<string,string|number>={}):string {
  const pick=(l:Language)=>dictionaries[l][key];

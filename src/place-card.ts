@@ -2,7 +2,7 @@ import type { Place, Properties, Audience, ReferralLimit, Coordinate } from './t
 import { categoryFor, familyFor, shapeSvg, type Language, type FamilyKey } from './config';
 import { distance, safeGoogleMapsUrl } from './data';
 import { getHours, placeHours, dailyWindows, type HoursState } from './hours';
-import { glyphSvg } from './icons';
+import { glyphSvg, tileFor } from './icons';
 import { is24h, isAddictions, isWomenOnly, hasWomenSpace, servicesOf, weekLines } from './need';
 import { isoToday } from './sheet';
 import { WHATSAPP_LIMIT, whatsAppUrl } from './route';
@@ -179,6 +179,7 @@ export function combineStates(states: HoursState[]): HoursState {
 export interface CardContext {
   place: Place; points: Place[]; language: Language; t: T; instant: Date;
   location: Coordinate | null; open: (p: Place) => void; pageUrl: string;
+  isSaved?: (id: string) => boolean; onSave?: (id: string, on: boolean) => void;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
@@ -196,13 +197,107 @@ const ltr = (text: string) => { const b = el('bdi', 'pc-ltr', text); b.dir = 'lt
 
 /** Family-coloured shape with the service glyph on it; the shape keeps families apart in black and white. */
 export function glyphTile(key: string, family: FamilyKey, size = 36): HTMLElement {
-  const f = familyFor(family);
   const tile = el('span', 'pc-tile');
   tile.style.setProperty('--size', `${size}px`);
-  tile.innerHTML = shapeSvg(f) + `<span>${glyphSvg(key, { size: Math.round(size * 0.58), color: f.iconColor })}</span>`;
+  tile.innerHTML = tileFor(key, familyFor(family), size);
   return tile;
 }
 
+const UI = {
+  clock: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2',
+  pin: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11ZM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
+  check: 'M5 12l4 4 10-10',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  bookmark: 'M6 3h12v18l-6-4-6 4Z',
+  back: 'M15 5l-7 7 7 7',
+  info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5M12 8v.01'
+};
+export function uiIcon(name: keyof typeof UI, size = 18, color = 'currentColor', cls = 'ui-i'): string {
+  return `<svg class="${cls}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${UI[name]}"/></svg>`;
+}
+
+/** Access badge as in the Arrels cards: green "Acceso directo" or a quiet "Con derivación". Null when unknown. */
+export function accessBadge(p: Properties, t: T): HTMLElement | null {
+  if (p.direct_access === true) { const b = el('span', 'pc-badge is-direct'); b.innerHTML = uiIcon('check', 16, 'currentColor', 'ui-i ui-b'); b.append(t('pcDirect')); return b; }
+  if (p.direct_access === false) { const b = el('span', 'pc-badge is-referral'); b.innerHTML = uiIcon('arrow', 16, 'currentColor', 'ui-i ui-b'); b.append(t('pcNotDirect')); return b; }
+  return null;
+}
+
+export function saveButton(name: string, t: T, on: boolean, toggle: (on: boolean) => void): HTMLButtonElement {
+  const b = el('button', 'pc-save');
+  b.type = 'button';
+  b.setAttribute('aria-label', t('saveLabel', { name }));
+  b.setAttribute('aria-pressed', String(on));
+  b.innerHTML = uiIcon('bookmark', 22, 'currentColor', 'ui-i ui-bm');
+  b.addEventListener('click', e => { e.stopPropagation(); const next = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(next)); toggle(next); });
+  return b;
+}
+
+/** Cream pills with the services of a place. */
+export function servicePills(p: Properties, t: T): HTMLElement {
+  const box = el('div', 'pc-pills');
+  for (const row of serviceRows(p)) box.append(el('span', 'pc-pill', t(`pcSvc_${row.key}`)));
+  return box;
+}
+
+/** Short icon lines under the hours ("Open 24 hours", dog service...). Only facts that exist in the data. */
+export function flagLines(place: Place, t: T): HTMLElement | null {
+  const keys: [string, string][] = [];
+  if (is24h(place)) keys.push(['24h', 'pcFlag24h']);
+  if (servicesOf(place).includes('dog')) keys.push(['dog', 'pcFlagDog']);
+  if (isWomenOnly(place)) keys.push(['women', 'pcFlagWomenOnly']);
+  else if (hasWomenSpace(place)) keys.push(['women', 'pcFlagWomen']);
+  if (isAddictions(place)) keys.push(['addictions', 'pcFlagAddictions']);
+  if (!keys.length) return null;
+  const box = el('div', 'pc-flaglines');
+  for (const [icon, text] of keys) { const s = el('span', 'pc-flagline'); s.innerHTML = glyphSvg(icon, { size: 16, color: '#5E5850' }); s.append(t(text)); box.append(s); }
+  return box;
+}
+
+/** Cream hours block: today's state, the days, then one line per service. */
+export function hoursBlock(place: Place, ctx: { language: Language; t: T; instant: Date }, maxLines = 6): HTMLElement | null {
+  const { t, language } = ctx;
+  const rows = serviceRows(place.properties);
+  const iso = isoToday(ctx.instant);
+  const dayName = (i: number) => new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 10, 23 + i)));
+  const span = (a: number, b: number) => (a === 0 && b === 6 ? t('hrAllDays') : a === b ? dayName(a) : `${dayName(a)} – ${dayName(b)}`);
+  const per = rows.map(r => {
+    const segs = new Map<string, { from: number; to: number; text: string }>();
+    for (const v of r.variants) if (v.hours) for (const w of weekLines(v.hours, iso)) segs.set(`${w.from}-${w.to}-${w.text}`, w);
+    return { key: r.key, segs: [...segs.values()] };
+  }).filter(r => r.segs.length);
+  const state = placeHours(place, ctx.instant);
+  const box = el('div', 'pc-hours');
+  box.innerHTML = uiIcon('clock', 18, 'currentColor', 'ui-i ui-clock');
+  const body = el('div', 'pc-hours-body');
+  if (state.known) {
+    const time = state.next ? new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(state.next) : '';
+    const day = state.next ? new Intl.DateTimeFormat(language, { weekday: 'short', timeZone: 'UTC' }).format(state.next) : '';
+    const text = state.open ? (state.next ? t('pcOpenUntil', { time }) : t('pcOpenNow')) : (state.next ? t('pcClosedUntil', { day, time }) : t('pcClosed'));
+    body.append(el('span', `pc-hours-state ${state.open ? 'is-open' : 'is-closed'}`, text));
+  }
+  if (!per.length) { if (!state.known) body.append(el('span', 'pc-hours-none', t('hrNone'))); box.append(body); return box; }
+  const covered = new Set<number>();
+  for (const r of per) for (const w of r.segs) for (let d = w.from; d <= w.to; d++) covered.add(d);
+  const days = [...covered].sort((a, b) => a - b);
+  const contiguous = days.length > 0 && days[days.length - 1] - days[0] + 1 === days.length;
+  const from = days[0], to = days[days.length - 1];
+  if (contiguous) body.append(el('span', 'pc-hours-days', span(from, to)));
+  const lines: HTMLElement[] = [];
+  for (const r of per) {
+    for (const w of r.segs) {
+      const line = el('span', 'pc-hours-line');
+      line.append(`${t(`pcSvc_${r.key}`)} `);
+      if (!contiguous || w.from !== from || w.to !== to) line.append(`(${span(w.from, w.to)}) `);
+      line.append(ltr(w.text));
+      lines.push(line);
+    }
+  }
+  body.append(...lines.slice(0, maxLines));
+  if (lines.length > maxLines) body.append(el('span', 'pc-hours-more', '…'));
+  box.append(body);
+  return box;
+}
 function statusBadge(state: HoursState, ctx: CardContext, cls = ''): HTMLElement | null {
   if (!state.known) return null;
   const { t, language } = ctx;
@@ -279,16 +374,6 @@ function weekBlock(rows: ServiceRow[], ctx: CardContext, iso: string): HTMLEleme
   return d;
 }
 
-function flagChips(p: Place, t: T): HTMLElement[] {
-  const flags: string[] = [];
-  if (is24h(p)) flags.push(t('pcFlag24h'));
-  if (servicesOf(p).includes('dog')) flags.push(t('pcFlagDog'));
-  if (isWomenOnly(p)) flags.push(t('pcFlagWomenOnly'));
-  else if (hasWomenSpace(p)) flags.push(t('pcFlagWomen'));
-  if (isAddictions(p)) flags.push(t('pcFlagAddictions'));
-  return flags.map(f => el('span', 'pc-flag', f));
-}
-
 function alternativeButton(item: AlternativeItem, ctx: CardContext, service: string): HTMLElement {
   const b = el('button', 'pc-alt');
   b.type = 'button';
@@ -345,24 +430,24 @@ export function renderPlaceCard(body: HTMLElement, ctx: CardContext): void {
   body.replaceChildren();
   const root = el('div', 'pc');
 
-  // Header: family tiles, name, address, state.
+  // Header as in the Arrels card: access badge + save, big name, address with pin, service pills, hours, flags.
   const head = el('div', 'pc-head');
-  const tiles = el('div', 'pc-tiles');
-  tiles.setAttribute('aria-hidden', 'true');
-  const seenFamily = new Set<string>();
-  for (const row of rows) if (!seenFamily.has(row.family)) { seenFamily.add(row.family); tiles.append(glyphTile(row.key, row.family, 44)); }
+  const top = el('div', 'pc-top');
+  const badge0 = accessBadge(p, t);
+  top.append(badge0 ?? el('span'));
+  if (ctx.onSave) top.append(saveButton(p.name, t, !!ctx.isSaved?.(p.id), on => ctx.onSave!(p.id, on)));
+  head.append(top);
   const title = el('h1', '', p.name);
   title.id = 'detail-title';
-  const address = el('p', 'pc-address', p.address);
-  head.append(tiles, title, address);
+  const address = el('p', 'pc-address');
+  address.innerHTML = uiIcon('pin', 17, '#5E5850', 'ui-i ui-pin');
+  address.append(p.address);
+  head.append(title, address, servicePills(p, t));
   if (!place.geometry) head.append(el('p', 'pc-muted', t('pcNoCoords')));
-  const state = el('div', 'pc-state');
-  const badge = statusBadge(placeHours(place, ctx.instant), ctx);
-  if (badge) state.append(badge);
-  if (p.direct_access === true) state.append(el('span', 'pc-badge is-open', t('pcDirect')));
-  else if (p.direct_access === false) state.append(el('span', 'pc-badge is-closed', t('pcNotDirect')));
-  for (const chip of flagChips(place, t)) state.append(chip);
-  if (state.childElementCount) head.append(state);
+  const hb = hoursBlock(place, ctx, 30);
+  if (hb) head.append(hb);
+  const fl = flagLines(place, t);
+  if (fl) head.append(fl);
   if (ctx.location && place.geometry) head.append(el('p', 'pc-muted', t('pcWalk', { min: Math.max(1, Math.round(distance(ctx.location, place.geometry.coordinates) / 80)) }) + ' · ' + t('pcStraight')));
   root.append(head);
 

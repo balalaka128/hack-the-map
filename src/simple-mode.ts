@@ -253,7 +253,7 @@ export function createSimpleMode(deps: SimpleDeps) {
     tapMap = map;
     map.on('click', (e: L.LeafletMouseEvent) => {
       where = [e.latlng.lng, e.latlng.lat];
-      Lf.circleMarker(e.latlng, { radius: 11, color: '#fff', weight: 4, fillColor: '#8a2003', fillOpacity: 1 }).addTo(map);
+      Lf.circleMarker(e.latlng, { radius: 11, color: '#fff', weight: 4, fillColor: '#1F1D1A', fillOpacity: 1 }).addTo(map);
       speak(t('sm_here'), lang());
       setTimeout(() => { if (root && step === 2) go(3); }, 350);
     });

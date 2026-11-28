@@ -50,6 +50,10 @@ export function glyphFamily(key: string): Family {
 
 /** Glyph inside its family shape (shape + colour = family, glyph = service); readable in black and white. */
 export function glyphTile(key: string, opts: TileOptions = {}): string {
-  const s = opts.size ?? 32, f = glyphFamily(key);
-  return `<svg viewBox="0 0 32 32" width="${s}" height="${s}" aria-hidden="true" focusable="false" data-glyph="${key}" data-shape="${f.shape}"><path d="${f.path}" fill="${f.color}" stroke="${f.border}" stroke-width="1.5" stroke-linejoin="round"/><g transform="translate(6 6) scale(.83)" fill="none" stroke="${f.iconColor}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphPath(key)}"/></g></svg>`;
+  return tileFor(key, glyphFamily(key), opts.size ?? 32);
+}
+
+/** Same tile for an explicit family (proportions of the Arrels set: glyph ~57% of the tile, 2.2 stroke, family border colour). */
+export function tileFor(key: string, f: Family, s = 32): string {
+  return `<svg viewBox="0 0 32 32" width="${s}" height="${s}" aria-hidden="true" focusable="false" data-glyph="${key}" data-shape="${f.shape}"><path d="${f.path}" fill="${f.color}" stroke="${f.border}" stroke-width="1.2" stroke-linejoin="round"/><g transform="translate(6.9 6.9) scale(.76)" fill="none" stroke="${f.iconColor}" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphPath(key)}"/></g></svg>`;
 }
