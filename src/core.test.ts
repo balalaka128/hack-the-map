@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseData, filterPlaces, sortPlaces, distance } from './data';
+import { config, families, familyFor, categoryForPlace as _c } from './config';
 import { getHours, madridWall, pickedDate } from './hours';
 const csv='name,lat,lon,category,direct_access,opening_hours,address\n"Centre, A",41.38,2.17,food,true,Mo-Su 12:00-14:00,"Carrer, 2"\nOther,41.4,2.2,water,false,,Street';
 describe('import',()=>{
@@ -33,7 +34,7 @@ describe('partial imports and multiple categories',()=>{
   const {categoryForPlace}=await import('./config');const p=parseData(csv,'csv')[0];
   p.properties.categories=['water','food'];
   for(const category of p.properties.categories)expect(filterPlaces([p],{query:'',categories:new Set([category]),direct:false,open:false,at:new Date()})).toHaveLength(1);
-  expect(categoryForPlace(p)?.key).toBe('water');expect(categoryForPlace(p)?.color).toBe('#126b89');expect(categoryForPlace(p)?.icon).toBe('◉');
+  expect(categoryForPlace(p)?.key).toBe('water');expect(familyFor(categoryForPlace(p)!.family).color).toBe("#F2B53A");expect(categoryForPlace(p)?.family).toBe("basic");expect(categoryForPlace(p)?.icon).toBe('◉');
  });
 });
 
