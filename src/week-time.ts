@@ -1,6 +1,8 @@
 import { currentWeekDate, madridWall, type HoursState } from './hours';
 import type { Language } from './config';
 import type { Place } from './types';
+import { createWeekSlider } from './week-slider';
+import './week-slider.css';
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
 
@@ -34,10 +36,13 @@ export function weekTime(onChange: () => void) {
   const bar = document.getElementById('week-bar')!;
   bar.innerHTML = `
     <output id="week-label" for="week-range"><strong id="week-summary"></strong><small id="week-unknown"></small></output>
-    <input id="week-range" type="range" min="0" max="335" step="1" data-label="timeButton">
+    <div id="week-range-host" class="week-range-host"></div>
     <div class="week-chips"><button id="week-now" data-i18n="timeNow"></button><button id="week-sunday" data-i18n="timeSunday"></button></div>`;
   const button = document.getElementById('week-button')!;
-  const range = document.getElementById('week-range') as HTMLInputElement;
+  const slider = createWeekSlider(slot => choose(slot));
+  slider.el.id = 'week-range';
+  slider.el.dataset.label = 'timeButton';
+  document.getElementById('week-range-host')!.append(slider.el);
   const summary = document.getElementById('week-summary')!;
   const unknown = document.getElementById('week-unknown')!;
   const nowButton = document.getElementById('week-now')!;
@@ -58,7 +63,6 @@ export function weekTime(onChange: () => void) {
     time.value = value.time;
     changed();
   }
-  range.oninput = () => choose(range.valueAsNumber);
   nowButton.onclick = () => { pick.checked = false; changed(); };
   const sundaySlot = slotFor(0, '15:00');
   sunday.onclick = () => choose(sundaySlot);
@@ -79,11 +83,13 @@ export function weekTime(onChange: () => void) {
         day.value = String(wall.getDay());
         time.value = hhmm;
       }
-      range.value = String(slotFor(wall.getDay(), hhmm));
       const weekday = new Intl.DateTimeFormat(language, {weekday:'long', timeZone:'Europe/Madrid'}).format(instant);
       summary.textContent = t('timeLabel', {day:weekday, time:hhmm, ...counts});
       unknown.textContent = t('timeUnknown', counts);
-      range.setAttribute('aria-valuetext', weekday + ' ' + hhmm);
+      slider.setLanguage(language);
+      const realNow = madridWall(new Date());
+      slider.setNow(slotFor(realNow.getDay(), [realNow.getHours(), realNow.getMinutes()].map(n => String(n).padStart(2, '0')).join(':')));
+      slider.set(slotFor(wall.getDay(), hhmm), weekday + ' ' + hhmm, hhmm);
       nowButton.setAttribute('aria-pressed', String(!pick.checked));
       sunday.setAttribute('aria-pressed', String(pick.checked && day.value === '0' && time.value === '15:00'));
     }
