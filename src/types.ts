@@ -1,6 +1,6 @@
 export type Coordinate=[number,number];
 export type Need='food'|'rest'|'hygiene'|'charge'|'storage'|'women'|'dog'|'papers'|'health';
-export type Audience='drug_use'|'women';
+export type Audience='drug_use'|'women'|'men';
 export type ReferralLimit=''|'3_days_year';
 export interface ServiceAccess { audiences:Audience[]; referral_limit:ReferralLimit }
 export interface Properties {
