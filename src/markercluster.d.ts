@@ -1,7 +1,7 @@
 import 'leaflet';
 
 declare module 'leaflet' {
- interface MarkerCluster extends Marker { getChildCount():number }
+ interface MarkerCluster extends Marker { getChildCount():number; getAllChildMarkers():Marker[] }
  interface MarkerClusterGroupOptions {
   disableClusteringAtZoom?:number;
   maxClusterRadius?:number;
@@ -10,6 +10,6 @@ declare module 'leaflet' {
   animate?:boolean;
   iconCreateFunction?:(cluster:MarkerCluster)=>DivIcon;
  }
- interface MarkerClusterGroup extends FeatureGroup { addLayers(layers:Layer[]):this }
+ interface MarkerClusterGroup extends FeatureGroup { addLayers(layers:Layer[]):this; refreshClusters():this }
  function markerClusterGroup(options?:MarkerClusterGroupOptions):MarkerClusterGroup;
 }
