@@ -364,8 +364,11 @@ function weekBlock(rows: ServiceRow[], ctx: CardContext, iso: string): HTMLEleme
         const key = `${w.from}-${w.to}-${w.text}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        list.append(el('dt', '', w.from === w.to ? day(w.from) : `${day(w.from)}–${day(w.to)}`));
-        const dd = el('dd'); dd.append(ltr(w.text)); list.append(dd);
+        const today = (ctx.instant.getDay() + 6) % 7;
+        const isToday = w.from <= today && today <= w.to;
+        const dt = el('dt', isToday ? 'is-today' : '', w.from === w.to ? day(w.from) : `${day(w.from)}–${day(w.to)}`);
+        list.append(dt);
+        const dd = el('dd', isToday ? 'is-today' : ''); dd.append(ltr(w.text)); list.append(dd);
       }
     }
     if (!list.childElementCount) continue;

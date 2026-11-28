@@ -23,6 +23,7 @@ import { createRouteView } from './route-view'; // lane-e
 import { combineLayers, selectLayer, loadShowMore, saveShowMore } from './layers'; // arrels-data
 import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
 import './arrels3.css'; // arrels-visual-3: designer palette on every screen
+import './final-b.css'; // final-visual2: card, filters, print, dialogs after the designer
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -279,7 +280,7 @@ function openPlace(p:Place,fromHash=false){
  if(!currentPlace)lastFocus=document.activeElement as HTMLElement;currentPlace=p;fillDetail(p);$('detail-backdrop').hidden=false;
  if(p.geometry)map.panTo([p.geometry.coordinates[1],p.geometry.coordinates[0]],{animate:false});
  if(!fromHash)history.replaceState(null,'',buildHash(fx,p.properties.id)); // lane-d
- $('detail-close').focus();
+ $('detail').focus({preventScroll:true});
 }
 function closeDetail(){currentPlace=null;$('detail-backdrop').hidden=true;history.replaceState(null,'',buildHash(fx)||window.location.pathname+window.location.search);lastFocus?.focus();}
 $('detail-close').onclick=closeDetail;$('detail-backdrop').onclick=e=>{if(e.target===$('detail-backdrop'))closeDetail();};
