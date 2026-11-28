@@ -20,7 +20,7 @@ import './filters.css'; // lane-d
 import { glyphSvg } from './icons'; // lane-d
 import { ensureDistricts } from './district';
 import { applyOverrides, loadOverrides, subscribeOverrides } from './shared/overrides';
-import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, decodeFilters, defaultFilters, hashParam, isWomenOnly, loadFilters, sameFilters, saveFilters, type FilterState } from './filters'; // lane-d
+import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, decodeFilters, defaultFilters, hashParam, isWomenOnly, isMenOnly, loadFilters, sameFilters, saveFilters, type FilterState } from './filters'; // lane-d
 import { askPrintSize, glyphForPlace, mountPrint, numberItems, printNow, type PrintOptions } from './print'; // lane-e
 import { createRouteView } from './route-view'; // lane-e
 import { combineLayers, selectLayer, loadShowMore, saveShowMore } from './layers'; // arrels-data
@@ -285,7 +285,7 @@ function render(timeOnly=false){
   b.append(top,...(badge?[h]:[]),addr,servicePills(p.properties,t));
   const hb=hoursBlock(p,{language,t,instant},3);if(hb)b.append(hb);
   const fl=flagLines(p,t);if(fl)b.append(fl);
-  if(isWomenOnly(p))b.append(node('span',t('womenOnlyMark'),'women-label'));if(pinnedSet.has(p))b.append(node('span',t('alwaysShown'),'pinned-label')); // lane-d
+  if(isWomenOnly(p)){const wl=node('span','','women-label');wl.innerHTML=glyphSvg('venus',{size:15,color:'#6a2159'});wl.append(t('womenOnlyMark'));b.append(wl);}else if(isMenOnly(p)){const ml=node('span','','men-label women-label');ml.innerHTML=glyphSvg('mars',{size:15,color:'#1f4f6b'});ml.append(t('menOnlyMark'));b.append(ml);}if(pinnedSet.has(p))b.append(node('span',t('alwaysShown'),'pinned-label')); // lane-d
   const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));
   if(!p.geometry)b.append(node('span',t('noCoordinates'),'muted'));
   b.onclick=()=>openPlace(p);$('list').append(b);

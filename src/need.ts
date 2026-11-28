@@ -102,6 +102,7 @@ export const isAddictions = (p: Place) => p.properties.audience === 'drug_use' |
   Object.values(p.properties.service_access ?? {}).some(r => Object.values(r).some(a => a.audiences.includes('drug_use')));
 /** Место только для женщин: свой набор значков и фиолетовый цвет. */
 export const isWomenOnly = (p: Place) => p.properties.audience === 'women' || p.properties.category === 'women';
+export const isMenOnly = (p: Place) => p.properties.audience === 'men';
 export const hasWomenSpace = (p: Place) => isWomenOnly(p) || (p.properties.categories ?? []).includes('women') || p.properties.needs.includes('women');
 
 const flagTest: Record<Flag, (p: Place) => boolean> = {
