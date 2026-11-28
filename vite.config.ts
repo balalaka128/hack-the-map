@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
 
 export default defineConfig({
   plugins: [{
@@ -13,6 +14,11 @@ export default defineConfig({
       return {code:code.replace(table, 'var holiday_definitions = { es };'), map:null};
     }
   }],
-  build: {target:['safari15', 'chrome80'], chunkSizeWarningLimit:900},
+  // Two entries: the user app (index.html) and the demo admin panel (admin.html). The panel is a separate,
+  // lazily visited page; its files are named `admin-*` so the size check and the service worker can leave them out.
+  build: {
+    target:['safari15', 'chrome80'], chunkSizeWarningLimit:900,
+    rollupOptions:{input:{index:resolve(__dirname,'index.html'),admin:resolve(__dirname,'admin.html')}}
+  },
   server: {host:'127.0.0.1'}
 });

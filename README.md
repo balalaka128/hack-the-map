@@ -78,3 +78,13 @@ node scripts/semka-listok.mjs http://127.0.0.1:4319 ../kontsept-a/semka
 ```
 
 Скрипт сохраняет WebM, кадры телефона 390×844, арабский и испанский печатные кадры и `results.json`. Он проверяет копирование ссылки, её перезагрузку в офлайн-режиме и время на карте. В Linux-сборке WebKit без системного модуля TLS реальные тайлы OpenStreetMap для съёмки получает HTTPS-транспорт Playwright.
+
+## Panel (demo admin)
+
+[Panel](/admin.html) is a separate page (`admin.html`, code in `src/admin/`, strings in `src/i18n/x-admin.json`) that follows the designer's five screens: Entidades, Editar, Revisión, Entidad, Usuarios. It is a demo: no real login, roles are a switch at the top, and everything is stored in this browser only (`localStorage` key `htm-overrides-v1`, schema in `src/shared/overrides.ts`).
+
+- Published edits of hours, services and a public note appear in the app place card at once; a second app tab updates through the `storage` event. Private notes and the internal contact fields stay in the panel and are never applied to a place.
+- Entity changes wait in the review screen; the app keeps the old version until the team approves.
+- Export/import JSON buttons in the panel move the demo data between browsers.
+- The panel is left out of the offline precache and the 380 KiB budget (`scripts/build-sw.mjs`, `scripts/check-size.mjs`).
+- Checks: `node scripts/shots-admin.mjs <url> <dir>` (screens at 1280 and 390), `node scripts/demo-admin-live.mjs <url> <dir>` (an edit in the panel shows in the open app tab).
