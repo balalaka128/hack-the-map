@@ -29,6 +29,7 @@ import './arrels3.css'; // arrels-visual-3: designer palette on every screen
 import './arrels4.css'; // final-visual: home, tab bar, header and map polish, desktop layouts
 import { createHome, languagePill } from './home'; // final-visual
 import './final-b.css'; // final-visual2: card, filters, print, dialogs after the designer
+import './final-c.css'; // final-visual3: services list screen (App-Servicios), list|map switch, two panes
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -47,8 +48,9 @@ const savedIds=new Set<string>((()=>{try{return JSON.parse(localStorage.getItem(
 const setSaved=(id:string,on:boolean)=>{on?savedIds.add(id):savedIds.delete(id);try{localStorage.setItem('saved',JSON.stringify([...savedIds]));}catch{/* storage may be disabled */}};
 // Structure contains no source/user data. All visible UI text comes from dictionaries.
 app.innerHTML=`
- <header><div class="top-row"><img class="brand" src="/arrels-logo.png" alt="Arrels Fundació" height="34"><select id="language" data-label="language"></select></div><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters"><span aria-hidden="true">☷</span><span id="filters-count" class="filters-count" hidden></span></button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
- <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label><label><input id="more-places" type="checkbox"><span data-i18n="morePlaces"></span></label></div>
+ <header><div class="top-row"><img class="brand" src="/arrels-logo.png" alt="Arrels Fundació" height="34"><select id="language" data-label="language"></select></div><div class="search-row"><label class="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
+ <div class="quick-filters"><button id="filters-button" class="filters-chip" type="button" data-title="filters" aria-expanded="false" aria-controls="filters"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M6 15v4"/></svg><span data-i18n="filters"></span><span id="filters-count" class="filters-count" hidden></span></button><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label><label><input id="more-places" type="checkbox"><span data-i18n="morePlaces"></span></label></div>
+ <div class="result-row"><h2 id="count-m" class="count-m"></h2><div class="seg" role="group" data-label="viewAs"><button id="seg-list" type="button" aria-pressed="true" data-i18n="listView"></button><button id="seg-map" type="button" aria-pressed="false" data-i18n="mapView"></button></div></div>
  <section id="filters" hidden role="dialog" aria-modal="true" aria-labelledby="filters-title" tabindex="-1"><div class="f-head"><h1 id="filters-title" data-i18n="fTitle"></h1><button id="filters-close" class="f-close" data-label="fClose" type="button"><span aria-hidden="true">×</span></button></div><div class="f-body"><div id="categories" class="f-sections"></div><div class="tools">
  <label><input id="pick" type="checkbox"><span data-i18n="pickTime"></span></label><div id="time-controls" hidden><select id="day" data-label="day"></select><input id="time" type="time" value="15:00" data-label="time"></div>
  <label><input id="districts" type="checkbox"><span data-i18n="districts"></span></label>
@@ -57,7 +59,7 @@ app.innerHTML=`
  <button id="print" data-i18n="print"></button>
  </div></div><div class="f-foot"><button id="reset" class="f-reset" type="button" data-i18n="fReset"></button><button id="f-apply" class="f-apply" type="button"></button></div></section></header>
  <main><button id="week-button" data-i18n="timeButton" aria-expanded="false" aria-controls="week-bar"></button><div id="map" data-label="map"></div><button id="locate" class="locate" data-title="locate"><span aria-hidden="true">◎</span><span data-i18n="locate"></span></button>
- <section id="panel" class="panel"><div id="fam-head" class="fam-head" hidden></div><div class="panel-heading"><button id="expand" data-label="expand" aria-expanded="false"><span class="handle" aria-hidden="true"></span><strong id="count" aria-live="polite"></strong></button><button id="fam-map" class="fam-map" type="button" hidden></button></div><div id="list" class="list"></div><button id="more" data-i18n="more" hidden></button></section>
+ <section id="panel" class="panel"><div id="fam-head" class="fam-head" hidden></div><div class="panel-heading"><button id="expand" data-label="expand" aria-expanded="false"><span class="handle" aria-hidden="true"></span><strong id="count" aria-live="polite"></strong></button><button id="fam-map" class="fam-map" type="button" hidden></button></div><p id="pinned-note" class="pinned-note" hidden></p><div id="list" class="list"></div><button id="more" data-i18n="more" hidden></button></section>
  <div id="legend" hidden></div><div id="family-legend"></div></main><section id="week-bar" hidden></section>
  <div id="notice" role="status" hidden></div><div id="offline" role="status" hidden data-i18n="offline"></div>
  <div id="detail-backdrop" hidden><section id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1"><button id="detail-close" class="close" data-label="close">×</button><div id="detail-body"></div></section></div>
@@ -75,7 +77,7 @@ const langSelect=$<HTMLSelectElement>('language');
 const mainPill=(()=>{const mark=document.createComment('');langSelect.before(mark);const pill=languagePill(langSelect,{languages,langNames:LANG_NAMES,getLanguage:()=>language,t});mark.replaceWith(pill);return pill as HTMLElement&{sync:()=>void};})();
 const homeBox=node('section','','home');homeBox.id='home';homeBox.hidden=!homeView;app.prepend(homeBox);
 const home=createHome({host:homeBox,t,getLanguage:()=>language,languages,langNames:LANG_NAMES,variant:new URLSearchParams(window.location.search).get('home')==='list'?'list':'grid',
- onPick:key=>pickCategory(key),onAll:()=>showMap(),onLanguage:l=>{langSelect.value=l;langSelect.dispatchEvent(new Event('change'));homeBox.querySelector<HTMLElement>('.lang-select')?.focus();}});
+ onPick:key=>pickCategory(key),onAll:()=>showMap(false,false),onLanguage:l=>{langSelect.value=l;langSelect.dispatchEvent(new Event('change'));homeBox.querySelector<HTMLElement>('.lang-select')?.focus();}});
 const TABS:[string,string,string][]=[['home','navHome','M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5'],['map','navMap','M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11ZM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],['saved','navSaved','M6 3h12v18l-6-4-6 4Z'],['sheet','navSheet','M6 3h9l4 4v14H6ZM15 3v4h4M9 12h7M9 16h7']];
 const tabbar=node('nav','','tabbar');tabbar.id='tabbar';
 for(const [id,label,d] of TABS){const b=node('button','','tab');b.type='button';b.dataset.tab=id;b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;const sp=node('span');sp.dataset.i18n=label;b.append(sp);
@@ -87,7 +89,11 @@ function renderTabbar(){
  for(const b of tabbar.querySelectorAll<HTMLElement>('.tab')){const on=b.dataset.tab===active;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');b.querySelector('span')!.textContent=t(TABS.find(x=>x[0]===b.dataset.tab)![1]);}
 }
 function showHome(){homeView=true;savedOnly=false;render();window.scrollTo(0,0);}
-function showMap(saved=false){homeView=false;savedOnly=saved;famView=false;limit=60;render();map.invalidateSize({pan:false});}
+// final-visual3: phone Lista|Mapa switch (designer App-Servicios); desktop always shows both panes
+let mapMode=false;
+function setMapMode(on:boolean){mapMode=on;applyViewMode();map.invalidateSize({pan:false});}
+function applyViewMode(){app.classList.toggle('view-map',mapMode);app.classList.toggle('view-list',!mapMode);$('seg-list').setAttribute('aria-pressed',String(!mapMode));$('seg-map').setAttribute('aria-pressed',String(mapMode));}
+function showMap(saved=false,asMap=!saved){homeView=false;savedOnly=saved;famView=false;limit=60;mapMode=asMap;applyViewMode();render();map.invalidateSize({pan:false});}
 function pickCategory(key:string){selected.clear();fx.subs.clear();selected.add(key);homeView=false;savedOnly=false;famView=true;filtersChanged();$('panel').scrollTop=0;}
 $('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
 function localize(){
@@ -187,7 +193,8 @@ function renderFam(){
  box.append(back,hd,fs,sw,help);
  $('fam-map').textContent=t('famMap');
 }
-$('fam-map').onclick=()=>{famView=false;render();};
+$('fam-map').onclick=()=>{famView=false;mapMode=true;applyViewMode();render();map.invalidateSize({pan:false});};
+$('seg-list').onclick=()=>setMapMode(false);$('seg-map').onclick=()=>setMapMode(true);applyViewMode();
 function updateFilterUi(){
  const n=activeCount(fx);const badge=$('filters-count');badge.textContent=String(n);badge.hidden=!n;
  $('filters-button').setAttribute('aria-label',t('filters')+(n?` (${t('fActive',{n})})`:''));
@@ -197,7 +204,9 @@ function persistFilters(){
  saveFilters(fx);const h=window.location.hash;if(h.startsWith('#s=')||h==='#sheet')return;
  history.replaceState(null,'',buildHash(fx,hashParam(h,'place'))||window.location.pathname+window.location.search);
 }
-function syncControls(){$<HTMLInputElement>('open').checked=fx.open;$<HTMLInputElement>('direct').checked=fx.direct;}
+function syncChips(){for(const id of ['open','direct','more-places'])$(id).closest('label')?.classList.toggle('on',$<HTMLInputElement>(id).checked);} // class fallback for engines without :has
+function syncControls(){$<HTMLInputElement>('open').checked=fx.open;$<HTMLInputElement>('direct').checked=fx.direct;syncChips();}
+for(const id of ['open','direct','more-places'])$(id).addEventListener('change',syncChips);
 function filtersChanged(focusKey?:string){limit=60;syncControls();persistFilters();renderCategories(focusKey);render();}
 function applyFilters(next:FilterState){
  selected.clear();for(const v of next.services)selected.add(v);
@@ -265,7 +274,7 @@ function render(timeOnly=false){
   drawPins(matching,p=>state(p).open);
   return;
  }
- {const m=shown.filter(p=>pinnedSet.has(p)).length,n=shown.length-m;$('count').textContent=m?t('countMatch',{n,m}):activeCount(fx)?t('countAll',{n}):t('count',{n});updateFilterUi();}$('list').replaceChildren();
+ {const c=t('count',{n:shown.length});$('count').textContent=c;$('count-m').textContent=c;const note=$('pinned-note');note.hidden=!pinnedSet.size;note.textContent=pinnedSet.size?t('fPinnedNote'):'';updateFilterUi();}$('list').replaceChildren();
  if(!shown.length||shown.every(p=>pinnedSet.has(p)))$('list').append(node('p',t(savedOnly?'savedEmpty':'empty'),'empty')); // lane-d: pinned social services still follow
  for(const p of shown.slice(0,limit)){
   const b=node('article','','place-row');const fam=familyForPlace(p);b.style.setProperty('--family',fam.color);
@@ -273,7 +282,7 @@ function render(timeOnly=false){
   const nameBtn=node('button',p.properties.name,'place-name');nameBtn.type='button';nameBtn.onclick=e=>{e.stopPropagation();openPlace(p);};
   const h=node('h3');h.append(nameBtn);const top=node('div','',badge?'pc-top':'pc-top pc-top-name');if(badge)top.append(badge,save);else top.append(h,save);const addr=node('p','','address');addr.innerHTML=uiIcon('pin',17,'#5E5850','ui-i ui-pin');addr.append(p.properties.address);
   b.append(top,...(badge?[h]:[]),addr,servicePills(p.properties,t));
-  const hb=hoursBlock(p,{language,t,instant},5);if(hb)b.append(hb);
+  const hb=hoursBlock(p,{language,t,instant},3);if(hb)b.append(hb);
   const fl=flagLines(p,t);if(fl)b.append(fl);
   if(isWomenOnly(p))b.append(node('span',t('womenOnlyMark'),'women-label'));if(pinnedSet.has(p))b.append(node('span',t('alwaysShown'),'pinned-label')); // lane-d
   const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));

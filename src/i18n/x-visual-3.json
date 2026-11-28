@@ -1,0 +1,10 @@
+{
+ "es": {
+  "count": "{n} servicios",
+  "viewAs": "Ver como"
+ },
+ "en": {
+  "count": "{n} services",
+  "viewAs": "View as"
+ }
+}
