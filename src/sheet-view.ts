@@ -79,7 +79,7 @@ function sourceText(text: string) {
 function appendAccess(parent: HTMLElement, access: Pick<SheetRow, 'audiences' | 'referralLimit'>, lang: SheetLang) {
   const copy = sheetCopy[lang];
   if (access.audiences.includes('drug_use')) parent.append(el('span', copy.drugUse, 'sheet-access'));
-  if (access.audiences.includes('women')) parent.append(el('span', copy.need_women, 'sheet-access'));
+  if (access.audiences.includes('women')) { const w = el('span', '', 'sheet-access'); w.innerHTML = designerTile('women'); w.append(' ' + copy.need_women); parent.append(w); }
   if (access.referralLimit === '3_days_year') parent.append(el('span', copy.limit3, 'sheet-access'));
 }
 

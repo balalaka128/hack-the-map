@@ -4,6 +4,7 @@ import { mapPins } from './map-pins';
 import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
 import { createVolunteerView } from './volunteer';
+import { createResourcesEntry } from './resources-entry';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
 import './arrels.css'; // arrels-visual
@@ -31,6 +32,7 @@ import './arrels3.css'; // arrels-visual-3: designer palette on every screen
 import './arrels4.css'; // final-visual: home, tab bar, header and map polish, desktop layouts
 import { createLayerToggles } from './layer-toggle';
 import { createHome, languagePill } from './home'; // final-visual
+import { themeButton } from './theme';
 import './final-b.css'; // final-visual2: card, filters, print, dialogs after the designer
 import './final-c.css'; // final-visual3: services list screen (App-Servicios), list|map switch, two panes
 import './v2.css'; // v2: last
@@ -75,18 +77,19 @@ const simpleMode=createSimpleMode({getPlaces:()=>points,getLanguage:()=>language
 document.querySelector('main')!.append(simpleEntryButton(translate(language,'sm_open_btn'),()=>simpleMode.open()));
 const sheetView = createSheetView();
 const volunteerView = createVolunteerView();
+const resourcesEntry=createResourcesEntry({getLanguage:()=>language,t:key=>t(key),onTab:id=>{window.location.hash='';if(id==='home')showHome();else if(id==='map')showMap();else if(id==='saved')showMap(true);else window.location.hash='sheet';}});
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
 const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'English',fr:'Français',ar:'العربية',ro:'Română',ur:'اردو'};
 for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lang;$('language').append(o);}
 // final-visual: language pill (globe + name, native select on top), home screen, tab bar
 const langSelect=$<HTMLSelectElement>('language');
-const mainPill=(()=>{const mark=document.createComment('');langSelect.before(mark);const pill=languagePill(langSelect,{languages,langNames:LANG_NAMES,getLanguage:()=>language,t});mark.replaceWith(pill);return pill as HTMLElement&{sync:()=>void};})();
+const mainPill=(()=>{const mark=document.createComment('');langSelect.before(mark);const pill=languagePill(langSelect,{languages,langNames:LANG_NAMES,getLanguage:()=>language,t});mark.replaceWith(pill,themeButton());return pill as HTMLElement&{sync:()=>void};})();
 let showMore=loadShowMore();let layerCount=0;
 function setShowMore(on:boolean){showMore=on;saveShowMore(on);const m=$<HTMLInputElement>('more-places');m.checked=on;syncChips();if(guideData&&!new URLSearchParams(window.location.search).get('data'))adopt(selectLayer(guideData,showMore));layerToggles.sync();}
 const layerToggles=createLayerToggles({t,isOn:()=>showMore,count:()=>layerCount,onChange:setShowMore});
 const homeBox=node('section','','home');homeBox.id='home';homeBox.hidden=!homeView;app.prepend(homeBox);
 const home=createHome({host:homeBox,t,getLanguage:()=>language,languages,langNames:LANG_NAMES,variant:new URLSearchParams(window.location.search).get('home')==='list'?'list':'grid',extra:()=>layerToggles.make('home'),
- onPick:key=>pickCategory(key),onAll:()=>showMap(false,false),onLanguage:l=>{langSelect.value=l;langSelect.dispatchEvent(new Event('change'));homeBox.querySelector<HTMLElement>('.lang-select')?.focus();}});
+ onPick:(key,flag)=>pickCategory(key,flag),onAll:()=>showMap(false,false),onLanguage:l=>{langSelect.value=l;langSelect.dispatchEvent(new Event('change'));homeBox.querySelector<HTMLElement>('.lang-select')?.focus();}});
 const TABS:[string,string,string][]=[['home','navHome','M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5'],['map','navMap','M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11ZM9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0'],['saved','navSaved','M6 3h12v18l-6-4-6 4Z'],['sheet','navSheet','M6 3h9l4 4v14H6ZM15 3v4h4M9 12h7M9 16h7']];
 const tabbar=node('nav','','tabbar');tabbar.id='tabbar';
 for(const [id,label,d] of TABS){const b=node('button','','tab');b.type='button';b.dataset.tab=id;b.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;const sp=node('span');sp.dataset.i18n=label;b.append(sp);
@@ -103,7 +106,8 @@ let mapMode=false;
 function setMapMode(on:boolean){mapMode=on;applyViewMode();map.invalidateSize({pan:false});}
 function applyViewMode(){app.classList.toggle('view-map',mapMode);app.classList.toggle('view-list',!mapMode);$('seg-list').setAttribute('aria-pressed',String(!mapMode));$('seg-map').setAttribute('aria-pressed',String(mapMode));}
 function showMap(saved=false,asMap=!saved){homeView=false;savedOnly=saved;famView=false;limit=60;mapMode=asMap;applyViewMode();render();map.invalidateSize({pan:false});}
-function pickCategory(key:string){selected.clear();fx.subs.clear();selected.add(key);homeView=false;savedOnly=false;famView=true;filtersChanged();$('panel').scrollTop=0;}
+let chipFlag=false;
+function pickCategory(key:string,flag?:string){selected.clear();fx.subs.clear();if(chipFlag){fx.flags.delete('addictions');chipFlag=false;}if(flag==='addictions'){fx.flags.add(flag);chipFlag=true;}selected.add(key);homeView=false;savedOnly=false;famView=true;filtersChanged();$('panel').scrollTop=0;}
 $('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
 function localize(){
  document.documentElement.lang=language;document.documentElement.dir=isRtl(language)?'rtl':'ltr';document.title=t('search');
@@ -182,7 +186,7 @@ function renderFam(){
  const single=keys.length===1;const title=single?main.labels[language]:fam.labels[language];
  box.replaceChildren();
  const back=node('button','','fam-back');back.type='button';back.setAttribute('aria-label',t('famBack'));back.innerHTML=uiIcon('back',22,'#1F1D1A','ui-i');
- back.onclick=()=>{selected.clear();fx.subs.clear();homeView=true;filtersChanged();};
+ back.onclick=()=>{selected.clear();fx.subs.clear();if(chipFlag){fx.flags.delete('addictions');chipFlag=false;}homeView=true;filtersChanged();};
  const hd=node('div','','fam-title');const tile=node('span','','fam-tile');tile.innerHTML=glyphTile(main.key,{size:52,shape:'squircle'});
  const tx=node('div');tx.append(node('h1',title),node('p',t('famSub_'+main.key),'fam-sub'));hd.append(tile,tx);
  const fs=node('fieldset','','fam-choose');
@@ -340,6 +344,7 @@ document.addEventListener('keydown',e=>{
 });
 function resolveHash(){
  const hash=window.location.hash;
+ if(resourcesEntry.update(hash)){tiles.remove();if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}return;}
  if(volunteerView.update(hash)){tiles.remove();if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}return;}
  if(sheetView.update(hash,guideData || [],language)){
   tiles.remove();

@@ -1,0 +1,33 @@
+/* Home groups: filled colour tiles, big icons, spring press comes from motion.css (.m-down). */
+/* Home groups: soft colour cards, dark text (AA), icon + title + one line + "See all", sub-category chips that open the category directly. */
+.grp-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.grp-card{grid-column:1/-1;display:flex;flex-direction:column;gap:12px;background:var(--g);color:#1f1d1a;border-radius:24px;padding:16px;animation:grp-in .45s cubic-bezier(.34,1.56,.64,1) both}
+.grp-card:nth-child(2){animation-delay:.05s}.grp-card:nth-child(3){animation-delay:.1s}.grp-card:nth-child(4){animation-delay:.15s}.grp-card:nth-child(5){animation-delay:.2s}
+.grp-head{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;border-radius:12px}
+.grp-fico{flex:none;line-height:0}
+.grp-tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.grp-tx b{font-size:21px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.grp-tx small{font-size:14px;line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+.grp-all{flex:none;display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:700;white-space:nowrap;align-self:flex-start;padding-top:2px}
+.grp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.grp-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:6px 14px;border:0;border-radius:999px;background:#ffffff73;color:#1f1d1a;font:inherit;font-size:15px;font-weight:700;line-height:1.15;text-align:start;cursor:pointer}
+.grp-chip svg{flex:none}
+.grp-chip:hover,.grp-chip:active{background:#ffffffa6}
+.grp-head:focus-visible,.grp-chip:focus-visible,.grp-miss:focus-visible{outline:3px solid #1f1d1a;outline-offset:2px}
+.grp-miss{display:flex;align-items:center;gap:14px;padding:16px;border:1.5px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-decoration:none}
+.grp-miss>svg:first-child{flex:none;color:var(--arrels)}
+.grp-miss .grp-tx b{font-size:16px}.grp-miss .grp-tx small{font-size:14px;color:var(--ink-2)}
+.grp-miss>.grp-flip{flex:none;color:var(--arrels)}
+@media(min-width:701px){.grp-main{align-items:stretch}.grp-health,.grp-support{grid-column:auto}}
+.grp-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;border-radius:20px;background:var(--g)}
+.grp-back{display:grid;place-items:center;width:52px;height:52px;min-width:52px;padding:0;border:0;border-radius:50%;background:#fff;color:#1f1d1a}
+.grp-flip{display:block}[dir=rtl] .grp-flip{transform:scaleX(-1)}
+.grp-title{margin:0;font-size:22px;font-weight:800;line-height:1.1;color:#1f1d1a;overflow-wrap:anywhere}
+.grp-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;animation:grp-in .35s cubic-bezier(.2,.8,.2,1) both}
+.grp-subtile{border:2.5px solid var(--g)!important;background:color-mix(in srgb,var(--g) 16%,#fff)!important;border-radius:22px!important;min-height:132px}
+.grp-subtile .grp-ico{box-shadow:none}
+.grp-subtile .home-tile-label{font-size:17px;font-weight:700}
+.grp-subtile:focus-visible{outline:3px solid #1f1d1a;outline-offset:2px}
+@keyframes grp-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.grp-card,.grp-sub{animation:none}}
+.home-grid.home-groups{grid-template-columns:minmax(0,1fr)!important}
