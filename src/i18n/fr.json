@@ -115,7 +115,7 @@
     "drugUseToggle"
   ],
   "skipped_rows": "{n} lignes ignorées : nom ou catégorie manquant",
-  "sheetButton": "Ma liste en PDF",
+  "sheetButton": "Mon guide en PDF",
   "sheetTitle": "Fiche pour les premiers jours",
   "sheetIntro": "Choisissez la langue de la personne, le quartier et ses besoins. La fiche est prête tout de suite.",
   "personLanguage": "Langue de la personne",
