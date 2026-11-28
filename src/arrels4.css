@@ -144,3 +144,9 @@ header{padding:10px 16px 8px;border-bottom:1px solid var(--line)}
  body .res-tabbar .res-tab{min-height:54px;border-radius:22px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){body .tabbar .tab{transition:none}}
+
+/* day / night switch: quiet round icon button next to the language pill */
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:0 0 0 8px;padding:0;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.theme-btn:hover{background:var(--cream-2)}
+.theme-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[dir=rtl] .theme-btn{margin:0 8px 0 0}
