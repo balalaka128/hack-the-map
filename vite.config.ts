@@ -18,7 +18,7 @@ export default defineConfig({
   // lazily visited page; its files are named `admin-*` so the size check and the service worker can leave them out.
   build: {
     target:['safari15', 'chrome80'], chunkSizeWarningLimit:900,
-    rollupOptions:{input:{index:resolve(__dirname,'index.html'),admin:resolve(__dirname,'admin.html')}}
+    rollupOptions:{input:{index:resolve(__dirname,'index.html'),admin:resolve(__dirname,'admin.html'),demo:resolve(__dirname,'demo.html')}}
   },
   server: {host:'127.0.0.1'}
 });
