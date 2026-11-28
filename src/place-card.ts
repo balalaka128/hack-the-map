@@ -466,12 +466,12 @@ export function renderPlaceCard(body: HTMLElement, ctx: CardContext): void {
   const title = el('h1', '', p.name);
   title.id = 'detail-title';
   const address = el('p', 'pc-address');
-  address.innerHTML = uiIcon('pin', 17, '#5E5850', 'ui-i ui-pin');
-  address.append(p.address);
+  if (p.address) { address.innerHTML = uiIcon('pin', 17, '#5E5850', 'ui-i ui-pin'); address.append(p.address); }
   const badges = el('div', 'pc-state');
   const access = accessBadge(p, t);
   if (access) badges.append(access);
-  head.append(title, address);
+  head.append(title);
+  if (p.address) head.append(address);
   if (badges.childElementCount) head.append(badges);
   head.append(toast);
   if (!place.geometry) head.append(el('p', 'pc-muted', t('pcNoCoords')));
