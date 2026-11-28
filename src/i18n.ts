@@ -4,10 +4,11 @@ import en from './i18n/en.json';
 import fr from './i18n/fr.json';
 import ar from './i18n/ar.json';
 import ro from './i18n/ro.json';
+import ur from './i18n/ur.json';
 import type { Language } from './config';
-export const languages:Language[]=['ca','es','en','fr','ar','ro'];
+export const languages:Language[]=['ca','es','en','fr','ar','ro','ur'];
 type Dict=Record<string,unknown>;
-const base:Record<Language,Dict>={ca,es,en,fr,ar,ro};
+const base:Record<Language,Dict>={ca,es,en,fr,ar,ro,ur};
 // x-admin.json belongs to the separate admin page (src/admin) and stays out of the app bundle.
 // Feature files `i18n/x-*.json` add keys without touching the base dictionaries: {"ca":{...},"es":{...},"en":{...},...}
 const extras=import.meta.glob<Record<string,Dict>>(['./i18n/x-*.json','!./i18n/x-admin.json'],{eager:true,import:'default'});

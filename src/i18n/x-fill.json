@@ -264,7 +264,8 @@
   "navSheet": "شیٹ",
   "savedEmpty": "آپ نے ابھی کوئی جگہ محفوظ نہیں کی۔ کسی جگہ کو محفوظ کرنے کے لیے اس کے بُک مارک پر ٹیپ کریں۔",
   "listView": "لسٹ",
-  "mapView": "نقشہ"
+  "mapView": "نقشہ",
+  "viewAs": "اس طرح دیکھیں"
  },
  "ca": {
   "homeTitle": "En què et podem ajudar?",
@@ -281,7 +282,8 @@
   "navSheet": "Full",
   "savedEmpty": "Encara no has desat cap lloc. Toca el marcador d'un lloc per desar-lo.",
   "listView": "Llista",
-  "mapView": "Mapa"
+  "mapView": "Mapa",
+  "viewAs": "Veure com"
  },
  "fr": {
   "homeTitle": "Comment pouvons-nous t'aider ?",
@@ -298,7 +300,8 @@
   "navSheet": "Fiche",
   "savedEmpty": "Tu n'as encore enregistré aucun lieu. Touche le signet d'un lieu pour l'enregistrer.",
   "listView": "Liste",
-  "mapView": "Carte"
+  "mapView": "Carte",
+  "viewAs": "Afficher en"
  },
  "ar": {
   "homeTitle": "كيف يمكننا مساعدتك؟",
@@ -315,7 +318,8 @@
   "navSheet": "الورقة",
   "savedEmpty": "لم تحفظ أي مكان بعد. اضغط على علامة الحفظ في أي مكان لحفظه.",
   "listView": "قائمة",
-  "mapView": "خريطة"
+  "mapView": "خريطة",
+  "viewAs": "عرض على شكل"
  },
  "ro": {
   "homeTitle": "Cu ce te putem ajuta?",
@@ -332,6 +336,7 @@
   "navSheet": "Fișă",
   "savedEmpty": "Încă nu ai salvat niciun loc. Atinge semnul de salvare de la un loc ca să-l salvezi.",
   "listView": "Listă",
-  "mapView": "Hartă"
+  "mapView": "Hartă",
+  "viewAs": "Vezi ca"
  }
 }

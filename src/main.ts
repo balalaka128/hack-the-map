@@ -9,7 +9,7 @@ import './arrels.css'; // arrels-visual
 import './place-card.css'; // lane-c
 import './motion.css'; import './motion'; // motion layer
 import { glyphTile } from './icons';
-import { config, families, familyFor, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
+import { config, families, isRtl, familyFor, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
 import { initialLanguage, languages, translate } from './i18n';
 import { parseData, parseValues, partitionPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
 import { getHours, placeHours, type HoursState } from './hours';
@@ -70,7 +70,7 @@ const simpleMode=createSimpleMode({getPlaces:()=>points,getLanguage:()=>language
 document.querySelector('main')!.append(simpleEntryButton(translate(language,'sm_open_btn'),()=>simpleMode.open()));
 const sheetView = createSheetView();
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
-const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'English',fr:'Français',ar:'العربية',ro:'Română'};
+const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'English',fr:'Français',ar:'العربية',ro:'Română',ur:'اردو'};
 for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lang;$('language').append(o);}
 // final-visual: language pill (globe + name, native select on top), home screen, tab bar
 const langSelect=$<HTMLSelectElement>('language');
@@ -97,7 +97,7 @@ function showMap(saved=false,asMap=!saved){homeView=false;savedOnly=saved;famVie
 function pickCategory(key:string){selected.clear();fx.subs.clear();selected.add(key);homeView=false;savedOnly=false;famView=true;filtersChanged();$('panel').scrollTop=0;}
 $('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
 function localize(){
- document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=t('search');
+ document.documentElement.lang=language;document.documentElement.dir=isRtl(language)?'rtl':'ltr';document.title=t('search');
  for(const e of document.querySelectorAll<HTMLElement>('[data-i18n]'))e.textContent=t(e.dataset.i18n!);
  for(const e of document.querySelectorAll<HTMLElement>('[data-label]'))e.setAttribute('aria-label',t(e.dataset.label!));
  for(const e of document.querySelectorAll<HTMLElement>('[data-title]')){e.title=t(e.dataset.title!);e.setAttribute('aria-label',e.title);}

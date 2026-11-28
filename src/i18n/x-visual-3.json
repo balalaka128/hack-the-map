@@ -6,5 +6,20 @@
  "en": {
   "count": "{n} services",
   "viewAs": "View as"
+ },
+ "ca": {
+  "count": "{n} serveis"
+ },
+ "fr": {
+  "count": "{n} services"
+ },
+ "ro": {
+  "count": "{n} servicii"
+ },
+ "ar": {
+  "count": "{n} خدمات"
+ },
+ "ur": {
+  "count": "{n} خدمات"
  }
 }

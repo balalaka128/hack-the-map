@@ -76,3 +76,8 @@
 body.filters-open .tabbar{display:none}
 .fsection legend{font-size:20px;font-weight:700}
 #more{background:#fff}#more:hover{background:#F7F4F2}
+
+/* Urdu: right-to-left, system Nastaliq/Naskh fonts (no web font to keep the offline payload small), taller lines for the script */
+:lang(ur) body,:lang(ur) button,:lang(ur) input,:lang(ur) select{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Geeza Pro","Damascus","Segoe UI",Tahoma,sans-serif}
+:lang(ur) body{line-height:1.9}
+:lang(ur) button,:lang(ur) .chip,:lang(ur) label{line-height:1.7}

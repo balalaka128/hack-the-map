@@ -1,4 +1,4 @@
-import type { Language } from './config';
+import { isRtl, type Language } from './config';
 import { familyForPlace, categoryForPlace, type Family } from './config';
 import { glyphSvg } from './icons';
 import { qrMatrix, qrPath } from './qr';
@@ -236,7 +236,7 @@ export function buildPrintPages(opts: PrintOptions, districts?: DistrictCollecti
   const now = opts.now ?? new Date();
   const root = el('div', '', `pp-root pp-${size.toLowerCase()}`);
   root.id = 'print-root';
-  root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  root.dir = isRtl(lang) ? 'rtl' : 'ltr';
   root.lang = lang;
   const pages = paginate(opts.items.slice(0, MAX_ITEMS), PAGE_CAP[size]);
   const printed = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : lang, { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Madrid' }).format(now);

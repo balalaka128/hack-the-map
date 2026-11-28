@@ -1,4 +1,4 @@
-import type { Language } from './config';
+import { isRtl, type Language } from './config';
 import { translate } from './i18n';
 // French, Arabic and Romanian are supplied machine translations pending native review.
 import sheetCopy from './i18n/sheet.json';
@@ -13,7 +13,7 @@ import type { Place } from './types';
 import './sheet.css';
 
 const languageNames: Record<SheetLang, string> = {
-  es: 'Español', ca: 'Català', en: 'English', fr: 'Français', ar: 'العربية', ro: 'Română'
+  es: 'Español', ca: 'Català', en: 'English', fr: 'Français', ar: 'العربية', ro: 'Română', ur: 'اردو'
 };
 const gapKeys = {
   no_hours: 'gapNoHours', manual_hours: 'gapManualHours', no_location: 'gapNoLocation',
@@ -120,7 +120,7 @@ function renderPaper(points: Place[], area: Area, selection: SheetSelection) {
   const paper = el('article', '', 'personal-sheet');
   paper.id = 'sheet-preview';
   paper.lang = lang;
-  paper.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  paper.dir = isRtl(lang) ? 'rtl' : 'ltr';
   const head = el('div', '', 'paper-head');
   const title = el('h1', copy.title);
   // Isolate the original neighbourhood name inside the translated sentence.
@@ -199,7 +199,7 @@ function renderPaper(points: Place[], area: Area, selection: SheetSelection) {
         .map(need => copy[`need_${need}`]);
       item.append(name);
       if (labels.length) {
-        const needs = el('span', labels.join(lang === 'ar' ? '، ' : ', '), 'unknown-needs');
+        const needs = el('span', labels.join(isRtl(lang) ? '، ' : ', '), 'unknown-needs');
         item.append(needs);
       }
       const contact = el('span', '', 'unknown-contact');
@@ -248,7 +248,7 @@ function renderRoute(points: Place[], area: Area, selection: SheetSelection) {
   const route = el('article', '', 'route-sheet');
   route.id = 'route-preview';
   route.lang = lang;
-  route.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  route.dir = isRtl(lang) ? 'rtl' : 'ltr';
   const heading = el('h1', copy.routeTitle);
   const date = el('time', formatSheetDate(day.date, lang, {weekday:'long', day:'numeric', month:'long'}), 'route-date');
   date.dateTime = day.date;
@@ -394,7 +394,7 @@ export function createSheetView() {
         refresh();
       });
       button.lang = lang;
-      button.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      button.dir = isRtl(lang) ? 'rtl' : 'ltr';
       langField.choices.append(button);
     }
 
@@ -501,7 +501,7 @@ export function createSheetView() {
       const mapLanguage = selection.lang === 'ro' ? 'en' : selection.lang;
       const map = mapLink(translate(mapLanguage, 'map'), 'sheet-map');
       map.lang = mapLanguage;
-      map.dir = mapLanguage === 'ar' ? 'rtl' : 'ltr';
+      map.dir = isRtl(mapLanguage) ? 'rtl' : 'ltr';
       screen.replaceChildren(renderPaper(points, area, selection), map);
       return;
     }
