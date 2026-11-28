@@ -8,8 +8,9 @@ import type { Language } from './config';
 export const languages:Language[]=['ca','es','en','fr','ar','ro'];
 type Dict=Record<string,unknown>;
 const base:Record<Language,Dict>={ca,es,en,fr,ar,ro};
+// x-admin.json belongs to the separate admin page (src/admin) and stays out of the app bundle.
 // Feature files `i18n/x-*.json` add keys without touching the base dictionaries: {"ca":{...},"es":{...},"en":{...},...}
-const extras=import.meta.glob<Record<string,Dict>>('./i18n/x-*.json',{eager:true,import:'default'});
+const extras=import.meta.glob<Record<string,Dict>>(['./i18n/x-*.json','!./i18n/x-admin.json'],{eager:true,import:'default'});
 export const dictionaries:Record<Language,Dict>=Object.fromEntries(languages.map(l=>[l,Object.assign({},base[l],...Object.values(extras).map(x=>x[l]||{}))])) as Record<Language,Dict>;
 export function initialLanguage():Language {
  let saved:string|null=null;try {saved=localStorage.getItem('language');}catch{/* storage may be disabled */}
