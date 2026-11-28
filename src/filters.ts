@@ -1,9 +1,9 @@
 // lane-d: filter model for the Arrels brief (service, district, flags, direct access, social services always visible).
-import { isWomenOnly, hasWomenSpace, is24h, isAddictions, servicesOf, NEAR_METERS, type Flag, type Service } from './need';
+import { isWomenOnly, isMenOnly, hasWomenSpace, is24h, isAddictions, servicesOf, NEAR_METERS, type Flag, type Service } from './need';
 import { distance } from './data';
 import type { Coordinate, Place } from './types';
 
-export { isWomenOnly, hasWomenSpace, NEAR_METERS };
+export { isWomenOnly, isMenOnly, hasWomenSpace, NEAR_METERS };
 export type { Flag };
 
 /** The ten districts of Barcelona, as written in the data field `district`. */

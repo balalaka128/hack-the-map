@@ -3,7 +3,7 @@ import { categoryFor, familyFor, shapeSvg, type Language, type FamilyKey } from 
 import { distance, safeGoogleMapsUrl } from './data';
 import { getHours, placeHours, dailyWindows, type HoursState } from './hours';
 import { glyphSvg, tileFor } from './icons';
-import { is24h, isAddictions, isWomenOnly, hasWomenSpace, servicesOf, weekLines } from './need';
+import { is24h, isAddictions, isWomenOnly, isMenOnly, hasWomenSpace, servicesOf, weekLines } from './need';
 import { isoToday } from './sheet';
 import { WHATSAPP_LIMIT, whatsAppUrl } from './route';
 
@@ -251,7 +251,8 @@ export function flagLines(place: Place, t: T): HTMLElement | null {
   const keys: [string, string][] = [];
   if (is24h(place)) keys.push(['24h', 'pcFlag24h']);
   if (servicesOf(place).includes('dog')) keys.push(['dog', 'pcFlagDog']);
-  if (isWomenOnly(place)) keys.push(['women', 'pcFlagWomenOnly']);
+  if (isWomenOnly(place)) keys.push(['venus', 'pcFlagWomenOnly']);
+  else if (isMenOnly(place)) keys.push(['mars', 'menOnlyMark']);
   else if (hasWomenSpace(place)) keys.push(['women', 'pcFlagWomen']);
   if (isAddictions(place)) keys.push(['addictions', 'pcFlagAddictions']);
   if (!keys.length) return null;

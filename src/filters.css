@@ -36,3 +36,6 @@ body.filters-open::after{content:"";position:fixed;inset:0;background:#1f1d1a66;
 .women-label{background:#f7e8f3;color:#6a2159;border:1px solid #8a3c79}
 .fsection legend{float:inline-start;width:100%}
 .fsection .frow,.fsection .fhint,.fsection .fdepth{clear:both}
+
+.men-label{background:#e6f0f6;color:#1f4f6b;border:1px solid #3b7a9e}
+.women-label,.men-label{display:inline-flex;align-items:center;gap:5px}

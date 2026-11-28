@@ -29,6 +29,7 @@
   "countMatch": "{n} llocs coincideixen · {m} serveis socials sempre visibles",
   "countAll": "{n} llocs, serveis socials inclosos",
   "womenOnlyMark": "Només dones",
+  "menOnlyMark": "Només homes",
   "fAccess": "Accés i horari"
  },
  "es": {
@@ -61,6 +62,7 @@
   "countMatch": "{n} lugares coinciden · {m} servicios sociales siempre visibles",
   "countAll": "{n} lugares, servicios sociales incluidos",
   "womenOnlyMark": "Solo mujeres",
+  "menOnlyMark": "Solo hombres",
   "fAccess": "Acceso y horario"
  },
  "en": {
@@ -93,6 +95,7 @@
   "countMatch": "{n} places match · {m} social services always shown",
   "countAll": "{n} places, social services included",
   "womenOnlyMark": "Women only",
+  "menOnlyMark": "Men only",
   "fAccess": "Access and time"
  },
  "fr": {
@@ -125,6 +128,7 @@
   "countMatch": "{n} lieux correspondent · {m} services sociaux toujours affichés",
   "countAll": "{n} lieux, services sociaux inclus",
   "womenOnlyMark": "Femmes uniquement",
+  "menOnlyMark": "Hommes uniquement",
   "fAccess": "Accès et horaires"
  },
  "ar": {
@@ -157,6 +161,7 @@
   "countMatch": "{n} مكانًا مطابقًا · {m} من الخدمات الاجتماعية تظهر دائمًا",
   "countAll": "{n} مكانًا، بما فيها الخدمات الاجتماعية",
   "womenOnlyMark": "للنساء فقط",
+  "menOnlyMark": "للرجال فقط",
   "fAccess": "الوصول والوقت"
  },
  "ro": {
@@ -189,6 +194,7 @@
   "countMatch": "{n} locuri se potrivesc · {m} servicii sociale mereu afișate",
   "countAll": "{n} locuri, inclusiv serviciile sociale",
   "womenOnlyMark": "Doar femei",
+  "menOnlyMark": "Doar bărbați",
   "fAccess": "Acces și program"
  }
 }
