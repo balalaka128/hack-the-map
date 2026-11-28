@@ -1,0 +1,31 @@
+/* v2: open/closed pins, cluster badges, richer "no reading" mode, nearby, volunteer, demo route, gaps. Loaded last. */
+.place-pin{filter:drop-shadow(0 2px 3px rgba(31,29,26,.28))}
+.place-pin.is-closed svg path:first-child{fill:#FFFDF9;stroke-width:5}
+.place-pin.is-closed svg g{stroke:var(--family,#1F1D1A)}
+.place-pin.is-closed{filter:none}
+.place-cluster{position:relative}
+.place-cluster.has-open{box-shadow:0 0 0 3px #1E8A4C,0 2px 6px rgba(0,0,0,.25)}
+.place-cluster.no-open{border-style:dashed}
+.place-cluster .oc{position:absolute;inset-block-start:-8px;inset-inline-end:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#1E8A4C;color:#fff;font:700 11px/20px Figtree,system-ui,sans-serif;text-align:center;border:2px solid #fff;box-sizing:content-box;display:block}
+
+/* no-reading mode: warm cream, deep cards, filled family tiles */
+.sm{background:radial-gradient(120% 60% at 0% 0%,#FFF3E2 0,transparent 60%),radial-gradient(100% 50% at 100% 100%,#F6E6DA 0,transparent 55%),#FBF7F2}
+.sm-head{background:transparent!important}
+.sm-icon-btn{background:#fff;border:1.5px solid #E7DED6;box-shadow:0 6px 14px -8px rgba(31,29,26,.45),inset 0 1px 0 #fff}
+.sm-tile{border:1.5px solid #EADFD6;background:linear-gradient(180deg,#fff,#FFFAF4);box-shadow:0 14px 26px -16px rgba(80,40,10,.5),0 2px 0 #fff inset;border-radius:26px;transition:transform .18s cubic-bezier(.2,.9,.3,1.3),box-shadow .18s}
+.sm-tile:hover{background:linear-gradient(180deg,#fff,#FFF3E6)}
+.sm-tile:active{transform:scale(.96);box-shadow:0 6px 12px -10px rgba(80,40,10,.6)}
+.sm-glyph{width:auto;height:auto;border:0;background:none;border-radius:0;filter:drop-shadow(0 8px 8px rgba(31,29,26,.22))}
+.sm-cap{font-size:1rem}
+.sm-bigglyph{width:auto;height:auto;border:0;border-radius:0;filter:drop-shadow(0 10px 10px rgba(31,29,26,.25))}
+.sm-verdict svg{filter:drop-shadow(0 10px 10px rgba(11,107,46,.3))}
+.sm-verdict.is-closed svg{filter:drop-shadow(0 10px 10px rgba(179,38,30,.3))}
+.sm-here,.sm-go{box-shadow:0 16px 24px -14px rgba(138,32,3,.8),inset 0 1px 0 rgba(255,255,255,.25);background:linear-gradient(180deg,#A12A08,#8A2003)}
+.sm-speaker{box-shadow:0 10px 16px -8px rgba(138,32,3,.8)}
+.sm-map{border:0;box-shadow:0 0 0 1.5px #EADFD6,0 14px 24px -16px rgba(31,29,26,.6)}
+.sm-lang{border:1.5px solid #D9CFC5;background:#fff;box-shadow:0 4px 8px -6px rgba(31,29,26,.5)}
+.sm-foot{background:rgba(255,255,255,.7);backdrop-filter:blur(8px);border-top:1px solid #EADFD6}
+@media(prefers-reduced-motion:no-preference){.sm-tile{animation:sm-pop .45s cubic-bezier(.2,.9,.3,1.2) both}.sm-tile:nth-child(2){animation-delay:.05s}.sm-tile:nth-child(3){animation-delay:.1s}.sm-tile:nth-child(4){animation-delay:.15s}.sm-tile:nth-child(5){animation-delay:.2s}.sm-tile:nth-child(6){animation-delay:.25s}@keyframes sm-pop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}.sm-verdict svg{animation:sm-stamp .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes sm-stamp{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}}
+@media(max-height:700px){.sm-glyph svg{width:64px;height:64px}.sm-bigglyph svg{width:84px;height:84px}}
+.sm-dots li{border:1.5px solid #CFC3B8;background:#fff;color:#5E5850;box-shadow:0 3px 6px -4px rgba(31,29,26,.5)}
+.sm-dots li.on,.sm-dots li.done{background:linear-gradient(180deg,#A12A08,#8A2003);border-color:#8A2003;color:#fff}
