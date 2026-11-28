@@ -31,6 +31,7 @@ import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
 import './arrels3.css'; // arrels-visual-3: designer palette on every screen
 import './arrels4.css'; // final-visual: home, tab bar, header and map polish, desktop layouts
 import { createHome, languagePill } from './home'; // final-visual
+import { themeButton } from './theme';
 import './final-b.css'; // final-visual2: card, filters, print, dialogs after the designer
 import './final-c.css'; // final-visual3: services list screen (App-Servicios), list|map switch, two panes
 import './v2.css'; // v2: last
@@ -81,7 +82,7 @@ const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'Engli
 for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lang;$('language').append(o);}
 // final-visual: language pill (globe + name, native select on top), home screen, tab bar
 const langSelect=$<HTMLSelectElement>('language');
-const mainPill=(()=>{const mark=document.createComment('');langSelect.before(mark);const pill=languagePill(langSelect,{languages,langNames:LANG_NAMES,getLanguage:()=>language,t});mark.replaceWith(pill);return pill as HTMLElement&{sync:()=>void};})();
+const mainPill=(()=>{const mark=document.createComment('');langSelect.before(mark);const pill=languagePill(langSelect,{languages,langNames:LANG_NAMES,getLanguage:()=>language,t});mark.replaceWith(pill,themeButton());return pill as HTMLElement&{sync:()=>void};})();
 const homeBox=node('section','','home');homeBox.id='home';homeBox.hidden=!homeView;app.prepend(homeBox);
 const home=createHome({host:homeBox,t,getLanguage:()=>language,languages,langNames:LANG_NAMES,variant:new URLSearchParams(window.location.search).get('home')==='list'?'list':'grid',
  onPick:(key,flag)=>pickCategory(key,flag),onAll:()=>showMap(false,false),onLanguage:l=>{langSelect.value=l;langSelect.dispatchEvent(new Event('change'));homeBox.querySelector<HTMLElement>('.lang-select')?.focus();}});

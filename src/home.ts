@@ -1,6 +1,7 @@
 // Home screen (designer's App-Inicio and App-Inicio-Desplegable): the family question, a 112 banner and one tile per service.
 // Built with DOM calls; the only innerHTML is static markup made from code constants (icons).
 import { config, type Category, type Language } from './config';
+import { themeButton } from './theme';
 import { glyphTile } from './icons';
 import { staffLink } from './staff-link';
 import { groupsView, missCard } from './home-groups';
@@ -125,7 +126,7 @@ export function createHome(o: HomeOptions) {
     const main = document.createElement('div'); main.className = 'home-main';
     const head = document.createElement('header'); head.className = 'home-head';
     const logo = document.createElement('img'); logo.className = 'home-logo'; logo.src = '/arrels-logo.png'; logo.alt = 'Arrels Fundació'; logo.height = 46;
-    head.append(logo, pill);
+    head.append(logo, pill, themeButton());
     const intro = document.createElement('div'); intro.className = 'home-intro';
     const h1 = document.createElement('h1'); h1.textContent = t('homeTitle');
     const p = document.createElement('p'); p.textContent = t(variant === 'list' ? 'homeSubList' : 'homeSub');
