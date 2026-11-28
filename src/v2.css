@@ -32,3 +32,10 @@
 @media(max-height:700px){.sm-glyph svg{width:64px;height:64px}.sm-bigglyph svg{width:84px;height:84px}}
 .sm-dots li{border:1.5px solid #CFC3B8;background:#fff;color:#5E5850;box-shadow:0 3px 6px -4px rgba(31,29,26,.5)}
 .sm-dots li.on,.sm-dots li.done{background:linear-gradient(180deg,#A12A08,#8A2003);border-color:#8A2003;color:#fff}
+
+/* Cluster circles: colour of the biggest service group in the cluster, white ring, no black, no dashes. Open = filled, none open = cream with colour outline. */
+.place-cluster{--cc:#5B2C83;--cc-ink:#5B2C83}
+.place-cluster.fam-basic{--cc:#F2B53A;--cc-ink:#9A6600}.place-cluster.fam-support{--cc:#2457A6;--cc-ink:#2457A6}.place-cluster.fam-emergency{--cc:#C2361C;--cc-ink:#C2361C}.place-cluster.fam-health{--cc:#4FB39A;--cc-ink:#287A65}.place-cluster.fam-rights{--cc:#5B2C83;--cc-ink:#5B2C83}
+.place-cluster,.place-cluster.c-s,.place-cluster.c-m,.place-cluster.c-l{border:3px solid #fff;background:var(--cc-ink);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--cc-ink) 45%,transparent)}
+.place-cluster.has-open{box-shadow:0 0 0 3px #1E8A4C,0 2px 8px color-mix(in srgb,var(--cc-ink) 45%,transparent)}
+.place-cluster.no-open{border-style:solid;border-color:var(--cc-ink);background:#FFFDF9;color:var(--cc-ink);box-shadow:0 2px 8px color-mix(in srgb,var(--cc-ink) 30%,transparent)}

@@ -21,11 +21,18 @@ export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
       const n = cluster.getChildCount();
       const size = n >= 100 ? 56 : n >= 10 ? 48 : 44;
       let open = 0;
-      if (openState.size) for (const m of cluster.getAllChildMarkers()) { const o = ownerOf.get(m as L.Marker); if (o && openState.get(o)) open++; }
+      const byFamily = new Map<string, number>();
+      for (const m of cluster.getAllChildMarkers()) {
+        const o = ownerOf.get(m as L.Marker);
+        if (!o) continue;
+        if (openState.size && openState.get(o)) open++;
+        const k = familyForPlace(o).key; byFamily.set(k, (byFamily.get(k) || 0) + 1);
+      }
+      const fam = [...byFamily.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || 'rights';
       const html = span(String(n));
       if (open) { const badge = span(String(open)); badge.className = 'oc'; html.append(badge); }
       return L.divIcon({
-        html, className:`place-cluster ${n >= 100 ? 'c-l' : n >= 10 ? 'c-m' : 'c-s'}${openState.size ? (open ? ' has-open' : ' no-open') : ''}`,
+        html, className:`place-cluster fam-${fam} ${n >= 100 ? 'c-l' : n >= 10 ? 'c-m' : 'c-s'}${openState.size ? (open ? ' has-open' : ' no-open') : ''}`,
         iconSize:[size,size], iconAnchor:[size/2,size/2]
       });
     }
