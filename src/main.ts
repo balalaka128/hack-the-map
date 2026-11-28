@@ -5,6 +5,7 @@ import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
+import './arrels.css'; // arrels-visual
 import './place-card.css'; // lane-c
 import { glyphTile } from './icons';
 import { config, families, familyFor, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
@@ -34,7 +35,7 @@ const app=$('app');
 // Structure contains no source/user data. All visible UI text comes from dictionaries.
 app.innerHTML=`
  <header><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters"><span aria-hidden="true">☷</span><span id="filters-count" class="filters-count" hidden></span></button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
- <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox" checked><span data-i18n="direct"></span></label><select id="language" data-label="language"></select></div>
+ <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label><select id="language" data-label="language"></select></div>
  <section id="filters" hidden role="dialog" aria-modal="true" aria-labelledby="filters-title" tabindex="-1"><div class="f-head"><h1 id="filters-title" data-i18n="fTitle"></h1><button id="filters-close" class="f-close" data-label="fClose" type="button"><span aria-hidden="true">×</span></button></div><div class="f-body"><div id="categories" class="f-sections"></div><div class="tools">
  <label><input id="pick" type="checkbox"><span data-i18n="pickTime"></span></label><div id="time-controls" hidden><select id="day" data-label="day"></select><input id="time" type="time" value="15:00" data-label="time"></div>
  <label><input id="districts" type="checkbox"><span data-i18n="districts"></span></label>
@@ -339,6 +340,11 @@ createRouteView({map,host:$('map').parentElement!,getPoints:()=>points,getLocati
 function connection(){ $('offline').hidden=navigator.onLine; }
 window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();
 setInterval(()=>{if(!week.picked){render(true);if(currentPlace)fillDetail(currentPlace);}},60000);
+// arrels-visual: sheet button joins the chip row; map buttons share one scrolling pill row
+const quick=document.querySelector('.quick-filters');if(quick)quick.prepend($('sheet-button'));
+const chips=node('div','','map-chips');const mainEl=document.querySelector('main')!;
+for(const sel of ['.sm-entry','#week-button','.route-entry','#locate']){const b=mainEl.querySelector(sel);if(b)chips.append(b);}
+mainEl.append(chips);
 resolveHash();
 void loadPoints();
 if('serviceWorker' in navigator&&import.meta.env.PROD){
