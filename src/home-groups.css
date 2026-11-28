@@ -18,7 +18,7 @@
 .grp-miss>svg:first-child{flex:none;color:var(--arrels)}
 .grp-miss .grp-tx b{font-size:16px}.grp-miss .grp-tx small{font-size:14px;color:var(--ink-2)}
 .grp-miss>.grp-flip{flex:none;color:var(--arrels)}
-@media(min-width:701px){.grp-health,.grp-support{grid-column:auto}}
+@media(min-width:701px){.grp-main{align-items:stretch}.grp-health,.grp-support{grid-column:auto}}
 .grp-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;border-radius:20px;background:var(--g)}
 .grp-back{display:grid;place-items:center;width:52px;height:52px;min-width:52px;padding:0;border:0;border-radius:50%;background:#fff;color:#1f1d1a}
 .grp-flip{display:block}[dir=rtl] .grp-flip{transform:scaleX(-1)}
