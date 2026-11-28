@@ -77,6 +77,19 @@ export function clip(text: string, max: number): string {
   return text.slice(0, cut).trimEnd() + '…';
 }
 
+/** Merges overlapping "HH:MM–HH:MM" windows from several services into one sorted list. */
+export function mergeWindows(windows: string[]): string[] {
+  const toMin = (c: string) => { const [h, m] = c.split(':').map(Number); return h * 60 + m; };
+  const clock = (n: number) => [Math.floor(n / 60), n % 60].map(x => String(x).padStart(2, '0')).join(':');
+  const spans = windows.map(w => w.split('–').map(toMin)).filter(s => s.length === 2 && s.every(Number.isFinite)).sort((a, b) => a[0] - b[0]);
+  const out: number[][] = [];
+  for (const [from, to] of spans) {
+    const last = out[out.length - 1];
+    if (last && from <= last[1]) last[1] = Math.max(last[1], to); else out.push([from, to]);
+  }
+  return out.map(([a, b]) => `${clock(a)}–${clock(b)}`);
+}
+
 export interface WhatsAppCard { name: string; address: string; hours: string; services: string[]; placeUrl: string; directionsUrl: string }
 
 /**
@@ -121,6 +134,7 @@ export function isRestricted(place: Place): boolean {
   return p.direct_access === false || Boolean(p.referral_limit) || serviceRows(p).some(r => r.variants.some(v => v.access.limit));
 }
 
+const SAME_SITE_METRES = 40;
 const hasService = (p: Properties, key: string) => serviceKeys(p).includes(key);
 
 /**
@@ -134,7 +148,9 @@ export function alternatives(place: Place, points: Place[], instant: Date, max =
   const near = (key: string, limit: number, direct: boolean) => points
     .filter(o => o !== place && o.properties.id !== place.properties.id && o.geometry && (!direct || o.properties.direct_access === true) && hasService(o.properties, key))
     .map(o => ({ place: o, meters: distance(from, o.geometry!.coordinates) }))
+    .filter(x => x.meters >= SAME_SITE_METRES) // duplicate guide records of this same site are not another option
     .sort((a, b) => a.meters - b.meters)
+    .reduce<{ place: Place; meters: number }[]>((kept, x) => (kept.some(k => distance(k.place.geometry!.coordinates, x.place.geometry!.coordinates) < SAME_SITE_METRES) ? kept : [...kept, x]), [])
     .slice(0, limit);
   const withState = (list: { place: Place; meters: number }[], key: string): AlternativeItem[] =>
     list.map(x => ({ ...x, open: placeHours(x.place, instant, new Set([key])).open }));
@@ -330,10 +346,11 @@ export function renderPlaceCard(body: HTMLElement, ctx: CardContext): void {
   const root = el('div', 'pc');
 
   // Header: family tiles, name, address, state.
-  const head = el('header', 'pc-head');
+  const head = el('div', 'pc-head');
   const tiles = el('div', 'pc-tiles');
   tiles.setAttribute('aria-hidden', 'true');
-  for (const row of rows.slice(0, 6)) tiles.append(glyphTile(row.key, row.family, 44));
+  const seenFamily = new Set<string>();
+  for (const row of rows) if (!seenFamily.has(row.family)) { seenFamily.add(row.family); tiles.append(glyphTile(row.key, row.family, 44)); }
   const title = el('h1', '', p.name);
   title.id = 'detail-title';
   const address = el('p', 'pc-address', p.address);
@@ -359,7 +376,7 @@ export function renderPlaceCard(body: HTMLElement, ctx: CardContext): void {
   const text = buildPlaceWhatsAppText({
     name: p.name, address: p.address,
     hours: (() => {
-      const today = [...new Set(rows.flatMap(r => r.variants.map(v => v.hours).filter(Boolean)).flatMap(v => windows(v)))].sort();
+      const today = mergeWindows(rows.flatMap(r => r.variants.map(v => v.hours).filter(Boolean)).flatMap(v => windows(v)));
       return today.length ? t('pcWaToday', { hours: today.join(', ') }) : '';
     })(),
     services: rows.map(r => t(`pcSvc_${r.key}`)),
@@ -379,14 +396,16 @@ export function renderPlaceCard(body: HTMLElement, ctx: CardContext): void {
   // Hours source: stored data, never presented as live fact.
   const source = p.source === 'arrels-guia' ? t('pcSourceArrels') : p.source;
   const src = el('div', 'pc-hours-source');
-  src.append(el('p', '', p.updated_at ? t('pcHoursSource', { source, date: p.updated_at }) : t('pcHoursSourceNoDate', { source })), el('p', 'pc-note', t('pcNotVerified')));
+  src.append(el('p', '', p.updated_at ? t('pcHoursSource', { source, date: p.updated_at.replace(/-/g, '\u2011') }) : t('pcHoursSourceNoDate', { source })), el('p', 'pc-note', t('pcNotVerified')));
   src.append(link(t('pcCheckHours'), googleMapsCheckUrl(p), 'pc-btn pc-secondary'));
   services.append(src);
   root.append(services);
 
   if (p.notes) {
-    const notes = el('section', 'pc-section');
-    notes.append(el('h2', '', t('pcNotes')), el('p', '', p.notes));
+    const notes = el('details', 'pc-notes');
+    const summary = el('summary', '', t('pcNotes'));
+    summary.tabIndex = 0;
+    notes.append(summary, el('p', '', p.notes));
     root.append(notes);
   }
 

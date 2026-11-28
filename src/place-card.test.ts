@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parseData, safeGoogleMapsUrl } from './data';
-import { alternatives, buildPlaceWhatsAppText, clip, googleMapsCheckUrl, isRestricted, serviceRows, serviceKeys, formatDistance, combineStates } from './place-card';
+import { mergeWindows, alternatives, buildPlaceWhatsAppText, clip, googleMapsCheckUrl, isRestricted, serviceRows, serviceKeys, formatDistance, combineStates } from './place-card';
 import { whatsAppUrl } from './route';
 import type { Place, Properties } from './types';
 
@@ -99,11 +99,11 @@ describe('service rows', () => {
 
 describe('where else', () => {
   const me = place('me', { categories: ['food'], referral_limit: '3_days_year' });
-  const near = place('near', { categories: ['food'], opening_hours: 'Mo-Su 00:00-01:00' }, 2.1701, 41.3801);
+  const near = place('near', { categories: ['food'], opening_hours: 'Mo-Su 00:00-01:00' }, 2.171, 41.381);
   const mid = place('mid', { categories: ['food'] }, 2.172, 41.382);
   const far = place('far', { categories: ['food'] }, 2.2, 41.4);
-  const indirect = place('indirect', { categories: ['food'], direct_access: false }, 2.1701, 41.3801);
-  const other = place('other', { categories: ['hygiene'], needs: ['hygiene'] }, 2.1701, 41.3801);
+  const indirect = place('indirect', { categories: ['food'], direct_access: false }, 2.171, 41.381);
+  const other = place('other', { categories: ['hygiene'], needs: ['hygiene'] }, 2.171, 41.381);
   const rights = place('rights', { categories: ['info'], needs: ['papers'], need_hours: { papers: 'Mo-Su 00:00-24:00' }, direct_access: false }, 2.19, 41.39);
   const noGeo: Place = { ...place('nogeo', { categories: ['food'] }), geometry: null };
   const noon = new Date('2026-11-25T12:00:00Z');
@@ -125,6 +125,10 @@ describe('where else', () => {
 });
 
 describe('small helpers', () => {
+  it('merges overlapping windows', () => {
+    expect(mergeWindows(['16:00–21:00', '08:30–10:30', '08:00–14:45', '16:00–18:30'])).toEqual(['08:00–14:45', '16:00–21:00']);
+    expect(mergeWindows([])).toEqual([]);
+  });
   it('formats distances', () => {
     const t = (k: string, v: Record<string, string | number> = {}) => `${k}:${v.n}`;
     expect(formatDistance(430, t, 'en')).toBe('pcMeters:430');
