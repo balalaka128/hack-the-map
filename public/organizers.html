@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#8A2003"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>For organizers · Hack the Map</title>
+<style>
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(/fonts/figtree-latin-400.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-display:swap;src:url(/fonts/figtree-latin-600.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-display:swap;src:url(/fonts/figtree-latin-700.woff2) format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;background:#FBF7F0;color:#1F1D1A;font:400 17px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:880px;margin:0 auto;padding:40px 20px 56px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:0 0 10px;font-weight:700}
+.lead{font-size:19px;margin:0 0 6px}
+.es{color:#6b645d;font-size:15px;margin:0}
+.grid{display:grid;gap:14px;margin:32px 0 28px;grid-template-columns:1fr}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+a.card{display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;border-radius:18px;background:#fff;border:1px solid #E7E2DF;color:inherit;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:#8A2003;box-shadow:0 8px 22px rgba(138,32,3,.12);outline:none}
+.step{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8A2003}
+.card b{font-size:22px;font-weight:700}
+.card span.d{font-size:16px}
+.card span.s{font-size:14px;color:#6b645d}
+.go{margin-top:8px;font-weight:600;color:#8A2003}
+.repo{display:inline-block;padding:12px 18px;border-radius:999px;background:#8A2003;color:#fff;text-decoration:none;font-weight:600}
+.repo:hover{background:#6E1A02}
+.note{margin-top:28px;font-size:15px;color:#6b645d}
+</style></head><body><main>
+<h1>Everything we built, in one place</h1>
+<p class="lead">Four ways to see our work, from the problem to the data behind it. Open them in this order.</p>
+<p class="es">Todo lo que hicimos, en un solo sitio. Cuatro formas de ver nuestro trabajo, en este orden.</p>
+<div class="grid">
+<a class="card" href="https://htm-pitch-q6w2m8z4.vercel.app/"><span class="step">1 · Pitch</span><b>The pitch</b><span class="d">The story in 11 slides: the problem, the map, how it works for staff and for people on the street.</span><span class="s">La presentación: el problema, el mapa y cómo funciona.</span><span class="go">Open →</span></a>
+<a class="card" href="/"><span class="step">2 · App</span><b>The app</b><span class="d">The map people use on their phone: what is open now, routes, and services nearby.</span><span class="s">La aplicación para las personas: qué está abierto ahora, rutas y servicios cercanos.</span><span class="go">Open →</span></a>
+<a class="card" href="/admin.html"><span class="step">3 · Staff</span><b>Staff panel</b><span class="d">How an entity updates its hours, sends them for review, and how a team approves and publishes.</span><span class="s">El panel del personal: cambiar horarios, enviar a revisión, aprobar y publicar. Datos de demostración.</span><span class="go">Open →</span></a>
+<a class="card" href="/demo.html"><span class="step">4 · Room</span><b>Room mode</b><span class="d">Made for a big screen: a large QR code and a ready route, "eat, then shower".</span><span class="s">Modo para la sala: un QR grande y una ruta lista, «comer y luego ducharse».</span><span class="go">Open →</span></a>
+</div>
+<p><a class="repo" href="https://htm-pitch-q6w2m8z4.vercel.app/es/" style="background:#fff;color:#8A2003;border:1px solid #8A2003;margin-right:8px">Pitch en español</a></p>
+<a class="repo" href="https://github.com/balalaka128/hack-the-map">Source code on GitHub</a>
+<p class="note">The staff panel shows demo data only. Nothing you change there reaches the live app.<br>El panel muestra solo datos de demostración. Lo que cambies allí no llega a la aplicación.</p>
+</main></body></html>
