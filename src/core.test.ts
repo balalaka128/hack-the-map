@@ -34,7 +34,7 @@ describe('partial imports and multiple categories',()=>{
   const {categoryForPlace}=await import('./config');const p=parseData(csv,'csv')[0];
   p.properties.categories=['water','food'];
   for(const category of p.properties.categories)expect(filterPlaces([p],{query:'',categories:new Set([category]),direct:false,open:false,at:new Date()})).toHaveLength(1);
-  expect(categoryForPlace(p)?.key).toBe('water');expect(familyFor(categoryForPlace(p)!.family).color).toBe("#F2B53A");expect(categoryForPlace(p)?.family).toBe("basic");expect(categoryForPlace(p)?.icon).toBe('◉');
+  expect(categoryForPlace(p)?.key).toBe('water');expect(familyFor(categoryForPlace(p)!.family).color).toBe("#F2B53A");expect(categoryForPlace(p)?.family).toBe("basic");
  });
 });
 

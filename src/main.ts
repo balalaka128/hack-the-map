@@ -5,7 +5,8 @@ import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
-import { config, families, familyFor, shapeSvg, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
+import { glyphTile } from './icons';
+import { config, families, familyFor, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
 import { initialLanguage, languages, translate } from './i18n';
 import { parseData, parseValues, filterPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
 import { getHours, placeHours, type HoursState } from './hours';
@@ -57,10 +58,11 @@ function localize(){
   if(zoomIn){zoomIn.title=t('zoomIn');zoomIn.setAttribute('aria-label',t('zoomIn'));}if(zoomOut){zoomOut.title=t('zoomOut');zoomOut.setAttribute('aria-label',t('zoomOut'));}
  }
 }
-function shapeBadge(c:Category|undefined){const f=familyFor(c?.family||'rights');const s=node('span','','chip-shape');s.innerHTML=shapeSvg(f);s.append(node('span',c?.icon||'●'));s.style.setProperty('--icon',f.iconColor);return s;}
+// lane-a: family shape with the real Arrels glyph (chips, list rows, legend)
+function shapeBadge(c:Category|undefined){const s=node('span','','chip-shape');s.innerHTML=glyphTile(c?.key||'info',{size:28});return s;}
 function renderFamilyLegend(){
  const box=$('family-legend');box.replaceChildren();
- for(const f of families){const item=node('span');const icon=node('i');icon.innerHTML=shapeSvg(f);item.append(icon,node('span',f.labels[language]));box.append(item);}
+ for(const f of families){const item=node('span');const icon=node('i');icon.innerHTML=glyphTile(config.categories.find(c=>c.family===f.key)?.key||'info',{size:22});item.append(icon,node('span',f.labels[language]));box.append(item);}
 }
 function renderCategories(){
  const holder=$('categories');holder.replaceChildren();
