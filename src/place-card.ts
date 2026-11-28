@@ -238,8 +238,9 @@ export function saveButton(name: string, t: T, on: boolean, toggle: (on: boolean
 export function servicePills(p: Properties, t: T, withTiles = false): HTMLElement {
   const box = el('div', 'pc-pills');
   for (const row of serviceRows(p)) {
-    const pill = el('span', withTiles ? 'pc-pill pc-pill-tile' : 'pc-pill');
-    if (withTiles) pill.append(glyphTile(row.key, row.family, 24));
+    const tiled = withTiles || row.key === 'women';
+    const pill = el('span', tiled ? 'pc-pill pc-pill-tile' : 'pc-pill');
+    if (tiled) pill.append(glyphTile(row.key, row.family, 24));
     pill.append(t(`pcSvc_${row.key}`));
     box.append(pill);
   }
@@ -316,11 +317,12 @@ function statusBadge(state: HoursState, ctx: CardContext, cls = ''): HTMLElement
 }
 
 function accessChips(access: Access, t: T): HTMLElement[] {
-  const chips: string[] = [];
-  if (access.audiences.includes('drug_use')) chips.push(t('pcDrugUse'));
-  if (access.audiences.includes('women')) chips.push(t('pcWomenOnly'));
-  if (access.limit === '3_days_year') chips.push(t('pcLimit3'));
-  return chips.map(c => el('span', 'pc-cond', c));
+  const chips: HTMLElement[] = [];
+  const chip = (text: string, tile = '') => { const c = el('span', 'pc-cond'); if (tile) { c.innerHTML = tile; c.append(' '); } c.append(text); chips.push(c); };
+  if (access.audiences.includes('drug_use')) chip(t('pcDrugUse'));
+  if (access.audiences.includes('women')) chip(t('pcWomenOnly'), tileFor('women', familyFor('emergency'), 18, 'squircle'));
+  if (access.limit === '3_days_year') chip(t('pcLimit3'));
+  return chips;
 }
 
 function renderService(row: ServiceRow, ctx: CardContext, windows: (v: string) => string[]): HTMLElement {
