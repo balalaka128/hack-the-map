@@ -20,6 +20,7 @@ import { glyphSvg } from './icons'; // lane-d
 import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, decodeFilters, defaultFilters, hashParam, isWomenOnly, loadFilters, sameFilters, saveFilters, type FilterState } from './filters'; // lane-d
 import { askPrintSize, glyphForPlace, mountPrint, numberItems, printNow, type PrintOptions } from './print'; // lane-e
 import { createRouteView } from './route-view'; // lane-e
+import { combineLayers, selectLayer, loadShowMore, saveShowMore } from './layers'; // arrels-data
 import './arrels2.css'; // arrels-visual-2: loaded last so it overrides
 
 let language=initialLanguage();
@@ -38,7 +39,7 @@ const setSaved=(id:string,on:boolean)=>{on?savedIds.add(id):savedIds.delete(id);
 // Structure contains no source/user data. All visible UI text comes from dictionaries.
 app.innerHTML=`
  <header><div class="top-row"><img class="brand" src="/arrels-logo.png" alt="Arrels Fundació" height="34"><select id="language" data-label="language"></select></div><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters"><span aria-hidden="true">☷</span><span id="filters-count" class="filters-count" hidden></span></button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
- <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label></div>
+ <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label><label><input id="more-places" type="checkbox"><span data-i18n="morePlaces"></span></label></div>
  <section id="filters" hidden role="dialog" aria-modal="true" aria-labelledby="filters-title" tabindex="-1"><div class="f-head"><h1 id="filters-title" data-i18n="fTitle"></h1><button id="filters-close" class="f-close" data-label="fClose" type="button"><span aria-hidden="true">×</span></button></div><div class="f-body"><div id="categories" class="f-sections"></div><div class="tools">
  <label><input id="pick" type="checkbox"><span data-i18n="pickTime"></span></label><div id="time-controls" hidden><select id="day" data-label="day"></select><input id="time" type="time" value="15:00" data-label="time"></div>
  <label><input id="districts" type="checkbox"><span data-i18n="districts"></span></label>
@@ -342,15 +343,17 @@ async function readPlaces(url:URL){
  return parseData(await response.text(),url.pathname.toLowerCase().endsWith('.csv')?'csv':'geojson');
 }
 function loadGuide(){
- return guideRequest??=readPlaces(new URL('/data/points.geojson',window.location.href))
-  .then(data=>guideData=data).catch(error=>{guideRequest=undefined;throw error;});
+ // arrels-data: Arrels database is the main layer; the city open data comes as the optional "more places" layer.
+ return guideRequest??=Promise.all([readPlaces(new URL('/data/arrels.geojson',window.location.href)),readPlaces(new URL('/data/more.geojson',window.location.href))])
+  .then(([arrels,city])=>guideData=combineLayers(arrels,city)).catch(error=>{guideRequest=undefined;throw error;});
 }
+let showMore=loadShowMore();
 async function loadPoints(){
  const id=++loadingId;notify('loading');
  try{
   const override=new URLSearchParams(window.location.search).get('data');const url=new URL(override||'/data/points.geojson',window.location.href);
   if(!['https:','http:'].includes(url.protocol))throw new Error('unsupported URL');
-  const data=override?await readPlaces(url):await loadGuide();if(id!==loadingId)return;
+  const data=override?await readPlaces(url):selectLayer(await loadGuide(),showMore);if(id!==loadingId)return;
   adopt(data,Boolean(override));
  }catch{if(id===loadingId)notify('error');}
 }
@@ -373,6 +376,9 @@ async function loadBoundaries(){
  }catch{notify('error');}
 }
 $('districts').addEventListener('change',()=>void loadBoundaries());
+// arrels-data: switch between the Arrels layer and Arrels + more places
+$<HTMLInputElement>('more-places').checked=showMore;
+$('more-places').addEventListener('change',()=>{showMore=$<HTMLInputElement>('more-places').checked;saveShowMore(showMore);if(guideData&&!new URLSearchParams(window.location.search).get('data'))adopt(selectLayer(guideData,showMore));});
 // lane-e: print layout (src/print.ts) replaces the plain table; "My day" panel (src/route-view.ts)
 function printOptions(size:'A4'|'A6'):PrintOptions{
  const url=new URL(window.location.href);url.search='';url.hash='';
