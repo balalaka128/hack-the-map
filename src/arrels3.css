@@ -1,0 +1,93 @@
+/* Arrels pass 3: bring every screen to the designer's palette. Loaded last.
+   #8A2003 (Arrels supporting colour) for actions and active states, ink #1F1D1A for text and outlines,
+   cream base, family colour on tiles. Figtree everywhere (Stag Sans is not bundled). */
+:root{--arrels:#8A2003;--arrels-dark:#6E1A02;--arrels-tint:#F7EDEA;--font:'Figtree','Stag Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+.sm,.pd-backdrop,#print-root,#print-root *{font-family:var(--font)}
+/* header chips and the primary pill */
+.quick-filters label:has(input:checked){background:var(--arrels);border-color:var(--arrels)}
+.quick-filters label:has(input:focus-visible){outline-color:var(--arrels)}
+.quick-filters label:has(input:checked):hover{background:var(--arrels-dark)}
+.sheet-button,.sheet-button:hover{background:var(--arrels);border-color:var(--arrels);color:#fff}
+.sheet-button:hover{background:var(--arrels-dark)}
+.filters-count{background:var(--arrels)}
+.map-chips>.sm-entry,.map-chips>#week-button[aria-expanded=true]{background:var(--arrels)!important;border-color:var(--arrels)!important;color:#fff!important}
+.map-chips>.route-entry{background:#fff!important;color:#1F1D1A!important;border-color:#1F1D1A!important}
+.sm-entry:hover{background:var(--arrels-dark)!important}
+#week-range{accent-color:var(--arrels)}
+.week-chips button[aria-pressed=true]{background:var(--arrels);border-color:var(--arrels);color:#fff}
+#week-bar{border-top:1.5px solid var(--line);background:#fff}
+/* filter sheet (Arrels App-Filtros) */
+body.filters-open::after{background:#8E8985cc}
+#filters{box-shadow:none}
+.f-head{position:relative;padding-top:22px}
+.f-head::before{content:"";position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:999px;background:#CFC8C3}
+.fchip[aria-pressed=true],.fchip[aria-pressed=true]:hover{background:var(--arrels);border-color:var(--arrels);color:#fff}
+.fchip[aria-pressed=true]:hover{background:var(--arrels-dark)}
+.f-reset{color:var(--arrels);text-decoration:underline}.f-reset:disabled{color:var(--arrels);opacity:.5;text-decoration:underline}
+.f-apply{background:var(--arrels)}.f-apply:hover{background:var(--arrels-dark)}
+.f-close,.fam-back{display:inline-flex;align-items:center;justify-content:center}
+/* place card (Arrels App-Ficha) */
+.pc-primary{background:var(--arrels);border-color:var(--arrels);color:#fff}.pc-primary:hover{background:var(--arrels-dark);color:#fff}
+.pc-secondary{background:#fff;border-color:var(--arrels);color:var(--arrels)}.pc-secondary:hover{background:var(--arrels-tint)}
+.pc-btn{gap:8px}
+.pc-link,.pc-footer a{color:var(--arrels);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pc details>summary{color:#1F1D1A}
+.pc-save[aria-pressed=true]{color:var(--arrels)}
+.pc-save[aria-pressed=true] svg path{fill:var(--arrels)}
+/* category screen */
+.fam-switch[aria-checked=true] .fam-knob{background:var(--arrels)}
+.fam-map{border-color:#1F1D1A}
+/* My day */
+.route-entry,.route-entry:hover{background:var(--arrels);border-color:var(--arrels);color:#fff}
+.route-entry:hover{background:var(--arrels-dark)}
+.rp{font-family:var(--font);border-color:var(--line)}
+.rp-chip{border-color:#CFC8C3}
+.rp-chip[aria-pressed=true],.rp-chip[aria-pressed=true]:hover{background:var(--arrels);border-color:var(--arrels);color:#fff}
+.rp-primary{background:var(--arrels);border-color:var(--arrels);border-radius:14px;min-height:56px;font-size:1rem}
+.rp-primary:hover{background:var(--arrels-dark)}
+.rp-secondary,.rp-near{border-color:var(--arrels);color:var(--arrels);border-radius:14px;background:#fff}
+.rp-secondary:hover,.rp-near:hover{background:var(--arrels-tint)}
+.rp-n{background:var(--arrels)}
+.rp-area select{border:1.5px solid #8E8985;border-radius:14px}
+/* simple mode (pictograms) */
+.sm button,.sm a{font-family:var(--font)}
+.sm-here,.sm-go,.sm-speaker{background:var(--arrels);border-color:var(--arrels)}
+.sm-here:hover,.sm-go:hover,.sm-speaker:hover{background:var(--arrels-dark)}
+.sm-dots li.on,.sm-dots li.done{background:var(--arrels);border-color:var(--arrels);color:#fff}
+.sm-lang[aria-pressed=true]{background:var(--arrels);border-color:var(--arrels);color:#fff}
+.sm-icon-btn{border:1.5px solid var(--line)}
+.sm-tile{border:1.5px solid var(--line)}
+/* print dialog and toasts */
+.pd-backdrop{background:#8E8985cc}
+.pd-box{border-radius:24px 24px 18px 18px}
+.pd-choice:first-of-type,.pd-choice:first-of-type:hover{background:var(--arrels);border-color:var(--arrels);color:#fff}
+.pd-choice{border-radius:14px;border-color:var(--arrels);color:var(--arrels)}
+.pd-cancel{border-radius:14px}
+#notice,#offline{font-family:var(--font);font-size:16px;font-weight:600;border-radius:14px}
+/* place card as a page (Arrels App-Ficha): circle back button, share + save on the right, tile pills, big name */
+#detail-close{position:absolute;inset-block-start:20px;inset-inline-start:20px;inset-inline-end:auto;z-index:2;width:44px;height:44px;padding:0;border:1.5px solid var(--line);border-radius:999px;font-size:0;line-height:0;color:transparent;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F1D1A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E") center/22px no-repeat}
+[dir=rtl] #detail-close{transform:scaleX(-1)}
+#detail-close:hover{background-color:#F1EEEC}
+#detail{padding:20px;font-family:var(--font)}
+#detail-body{padding-top:0}
+.pc{gap:20px}
+.pc-head{padding-inline-end:0;gap:12px}
+.pc-head .pc-bar{display:flex;align-items:center;justify-content:flex-end;min-height:44px;padding-inline-end:0}
+.pc-tools{display:flex;gap:8px}
+.pc-circle,.pc-head .pc-bar .pc-save{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:#1F1D1A}
+.pc-circle:hover,.pc-head .pc-bar .pc-save:hover{background:#F1EEEC}
+.pc-head .pc-bar .pc-save[aria-pressed=true]{border-color:var(--arrels);color:var(--arrels)}
+.pc-pill-tile{gap:8px;min-height:32px;padding:0 12px 0 4px;background:#fff;border:1px solid var(--line);font-weight:500;font-size:15px}
+.pc-pill-tile .pc-tile{--size:24px}
+.pc h1{font-size:30px;line-height:1.12}
+.pc-toast{font-size:15px;font-weight:600;color:var(--arrels)}.pc-toast:empty{display:none}
+@media(max-width:700px){
+ #detail-backdrop{padding:0;align-items:stretch;background:var(--cream)}
+ #detail{max-width:none;max-height:none;height:100%;border-radius:0;box-shadow:none;background:var(--cream);padding:20px 20px 32px}
+ .pc h1{font-size:28px}
+}
+@media(min-width:701px){.f-head::before{display:none}.f-head{padding-top:14px}}
+/* empty state */
+.empty{margin:12px;padding:20px 16px;border:1.5px dashed #CFC8C3;border-radius:18px;background:#fff;color:#3D3832;font-size:17px;line-height:1.4;text-align:center}
+
+@media print{body.filters-open::after{display:none!important}}

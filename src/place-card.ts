@@ -199,7 +199,7 @@ const ltr = (text: string) => { const b = el('bdi', 'pc-ltr', text); b.dir = 'lt
 export function glyphTile(key: string, family: FamilyKey, size = 36): HTMLElement {
   const tile = el('span', 'pc-tile');
   tile.style.setProperty('--size', `${size}px`);
-  tile.innerHTML = tileFor(key, familyFor(family), size);
+  tile.innerHTML = tileFor(key, familyFor(family), size, 'squircle');
   return tile;
 }
 
@@ -210,6 +210,7 @@ const UI = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   bookmark: 'M6 3h12v18l-6-4-6 4Z',
   back: 'M15 5l-7 7 7 7',
+  share: 'M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
   info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5M12 8v.01'
 };
 export function uiIcon(name: keyof typeof UI, size = 18, color = 'currentColor', cls = 'ui-i'): string {
@@ -234,9 +235,14 @@ export function saveButton(name: string, t: T, on: boolean, toggle: (on: boolean
 }
 
 /** Cream pills with the services of a place. */
-export function servicePills(p: Properties, t: T): HTMLElement {
+export function servicePills(p: Properties, t: T, withTiles = false): HTMLElement {
   const box = el('div', 'pc-pills');
-  for (const row of serviceRows(p)) box.append(el('span', 'pc-pill', t(`pcSvc_${row.key}`)));
+  for (const row of serviceRows(p)) {
+    const pill = el('span', withTiles ? 'pc-pill pc-pill-tile' : 'pc-pill');
+    if (withTiles) pill.append(glyphTile(row.key, row.family, 24));
+    pill.append(t(`pcSvc_${row.key}`));
+    box.append(pill);
+  }
   return box;
 }
 
@@ -432,17 +438,39 @@ export function renderPlaceCard(body: HTMLElement, ctx: CardContext): void {
 
   // Header as in the Arrels card: access badge + save, big name, address with pin, service pills, hours, flags.
   const head = el('div', 'pc-head');
-  const top = el('div', 'pc-top');
-  const badge0 = accessBadge(p, t);
-  top.append(badge0 ?? el('span'));
-  if (ctx.onSave) top.append(saveButton(p.name, t, !!ctx.isSaved?.(p.id), on => ctx.onSave!(p.id, on)));
-  head.append(top);
+  // Top bar as in Arrels App-Ficha: back (the dialog's own close button, restyled) on the left, share and save on the right.
+  const top = el('div', 'pc-top pc-bar');
+  const toast = el('span', 'pc-toast');
+  toast.setAttribute('role', 'status');
+  const share = el('button', 'pc-circle pc-share');
+  share.type = 'button';
+  share.setAttribute('aria-label', t('pcShare'));
+  share.innerHTML = uiIcon('share', 20, 'currentColor', 'ui-i');
+  share.onclick = async () => {
+    const url = placeLink(ctx.pageUrl, p.id);
+    try {
+      if (navigator.share) { await navigator.share({ title: p.name, url }); return; }
+      await navigator.clipboard.writeText(url);
+      toast.textContent = t('linkCopied');
+      setTimeout(() => { toast.textContent = ''; }, 3000);
+    } catch { /* cancelled or clipboard blocked: nothing to report */ }
+  };
+  const tools = el('div', 'pc-tools');
+  tools.append(share);
+  if (ctx.onSave) tools.append(saveButton(p.name, t, !!ctx.isSaved?.(p.id), on => ctx.onSave!(p.id, on)));
+  top.append(tools);
+  head.append(top, servicePills(p, t, true));
   const title = el('h1', '', p.name);
   title.id = 'detail-title';
   const address = el('p', 'pc-address');
   address.innerHTML = uiIcon('pin', 17, '#5E5850', 'ui-i ui-pin');
   address.append(p.address);
-  head.append(title, address, servicePills(p, t));
+  const badges = el('div', 'pc-state');
+  const access = accessBadge(p, t);
+  if (access) badges.append(access);
+  head.append(title, address);
+  if (badges.childElementCount) head.append(badges);
+  head.append(toast);
   if (!place.geometry) head.append(el('p', 'pc-muted', t('pcNoCoords')));
   const hb = hoursBlock(place, ctx, 30);
   if (hb) head.append(hb);
