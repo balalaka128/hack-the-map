@@ -14,10 +14,14 @@ export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
   const clusters = L.markerClusterGroup({
     disableClusteringAtZoom:17, maxClusterRadius:55, removeOutsideVisibleBounds:true,
     showCoverageOnHover:false, animate:false,
-    iconCreateFunction: cluster => L.divIcon({
-      html:span(String(cluster.getChildCount())), className:'place-cluster',
-      iconSize:[44,44], iconAnchor:[22,22]
-    })
+    iconCreateFunction: cluster => {
+      const n = cluster.getChildCount();
+      const size = n >= 100 ? 56 : n >= 10 ? 48 : 44;
+      return L.divIcon({
+        html:span(String(n)), className:`place-cluster ${n >= 100 ? 'c-l' : n >= 10 ? 'c-m' : 'c-s'}`,
+        iconSize:[size,size], iconAnchor:[size/2,size/2]
+      });
+    }
   }).addTo(map);
   const individual = L.layerGroup();
   const cache = new WeakMap<Place,L.Marker>();

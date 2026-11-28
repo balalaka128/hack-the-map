@@ -248,7 +248,8 @@ export function createSimpleMode(deps: SimpleDeps) {
     if (!root || step !== 2 || !host.isConnected) return;
     const start = where ?? (config.center as [number, number]);
     const centre: [number, number] = where ? [where[1], where[0]] : [start[0], start[1]];
-    const map = Lf.map(host, { zoomControl: true, attributionControl: true, fadeAnimation: false, maxZoom: 19 }).setView(centre, 14);
+    const map = Lf.map(host, { zoomControl: true, attributionControl: false, fadeAnimation: false, maxZoom: 19 }).setView(centre, 14);
+    Lf.control.attribution({ prefix: false }).addTo(map);
     Lf.tileLayer(config.tiles.primary, { maxZoom: 19, attribution: config.tiles.attribution }).addTo(map);
     tapMap = map;
     map.on('click', (e: L.LeafletMouseEvent) => {

@@ -180,7 +180,8 @@ function setFiltersOpen(open:boolean){
  $('filters').hidden=!open;$('filters-button').setAttribute('aria-expanded',String(open));document.body.classList.toggle('filters-open',open);
  if(open)$('filters').focus();else{$('filters-button').focus();render();}
 }
-const map=L.map('map',{zoomControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
+const map=L.map('map',{zoomControl:false,attributionControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
+L.control.attribution({prefix:false}).addTo(map);
 L.control.zoom({position:'bottomright',zoomInTitle:t('zoomIn'),zoomOutTitle:t('zoomOut')}).addTo(map);
 const tileOptions={attribution:config.tiles.attribution,maxZoom:19,detectRetina:false};
 const tiles=L.tileLayer(config.tiles.primary,tileOptions);let tileFailures=0,usingFallback=false;
@@ -307,7 +308,7 @@ window.addEventListener('hashchange',resolveHash);
 $('locate').onclick=()=>{
  if(!navigator.geolocation){notify('geolocationError');return;}
  navigator.geolocation.getCurrentPosition(position=>{
-  location=[position.coords.longitude,position.coords.latitude];userMarker?.remove();userMarker=L.circleMarker([location[1],location[0]],{radius:9,color:'#fff',weight:3,fillColor:'#164dcd',fillOpacity:1}).addTo(map);
+  location=[position.coords.longitude,position.coords.latitude];userMarker?.remove();userMarker=L.circleMarker([location[1],location[0]],{radius:9,color:'#fff',weight:3,fillColor:'#2F6FDB',fillOpacity:1,className:'you-here'}).addTo(map);
   map.setView([location[1],location[0]],15,{animate:false});render();if(currentPlace)fillDetail(currentPlace);
  },()=>notify('geolocationError'),{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
 };

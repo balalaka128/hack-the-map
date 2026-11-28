@@ -14,7 +14,7 @@ header::before{display:none!important}
 .filters-count{background:#1F1D1A}
 /* header chips: wrap instead of being cut at the right edge */
 .quick-filters{flex-wrap:wrap!important;overflow:visible!important;margin:0 auto!important;padding:8px 0 0!important;max-width:1200px!important;gap:8px!important}
-.quick-filters label,.quick-filters .sheet-button{font-size:15px;min-height:42px;padding:0 13px}
+.quick-filters label,.quick-filters .sheet-button{font-size:15px;min-height:44px;padding:0 13px}
 .quick-filters label:has(input:checked),.sheet-button,.sheet-button:hover{background:#1F1D1A;border-color:#1F1D1A;color:#fff}
 .sheet-button{border:1.5px solid #1F1D1A}
 /* map chips: scroll row with a fade so it is clear more can be swiped */
@@ -93,7 +93,7 @@ header::before{display:none!important}
 .fam-help-btn:hover{background:transparent}
 .fam-chev{margin-inline-start:auto;line-height:0}
 .fam-help p{margin:0;padding:0 14px 14px 44px;font-size:16px;line-height:1.45}
-.fam-map{min-height:40px;padding:0 16px;border:1.5px solid #1F1D1A;border-radius:999px;background:#fff;font-weight:700}
+.fam-map{min-height:44px;padding:0 16px;border:1.5px solid #1F1D1A;border-radius:999px;background:#fff;font-weight:700}
 .fam-screen .panel{overflow-y:auto}
 .fam-screen .list{overflow:visible;flex:none}
 .fam-screen .handle{display:none}
@@ -112,3 +112,20 @@ header::before{display:none!important}
 .pc-hours-state.is-open,.pc-hours-state.is-closed{background:none;padding:0}
 .pc-top-name{align-items:flex-start}.pc-top-name h3{flex:1;min-width:0}
 @media(min-width:701px){.fam-map{display:none}}
+.leaflet-attribution-flag{display:none!important}
+
+/* map polish: warm calm tiles, soft clusters, big zoom buttons, quiet attribution */
+#map{background:var(--cream-2)}
+.leaflet-tile-pane{filter:saturate(.5) sepia(.25) contrast(.88) brightness(1.04);opacity:.85}
+.place-cluster{border:2px solid #1F1D1A;box-shadow:0 2px 8px #1F1D1A30;font-weight:700}
+.place-cluster.c-s{background:#fff}.place-cluster.c-m{background:var(--pill)}.place-cluster.c-l{background:#F2DFB8;font-size:19px}
+.leaflet-control-zoom{border:0!important;border-radius:16px;box-shadow:0 2px 10px #1F1D1A33;overflow:hidden;margin:0 14px 16px 0!important}
+.leaflet-control-zoom a{width:48px!important;height:48px!important;line-height:48px!important;font-size:24px;color:#1F1D1A!important;background:#fff!important}
+.leaflet-control-zoom a+a{border-top:1px solid var(--line)}
+.leaflet-control-attribution{background:#FBF7F0e6!important;color:#5E5850!important;border-radius:8px 0 0 0;padding:2px 6px!important}
+.leaflet-control-attribution a{color:#1F1D1A!important;text-decoration:underline}
+path.you-here{filter:drop-shadow(0 0 6px #2F6FDB99)}
+@media(max-width:700px){.leaflet-control-zoom{margin:0 10px 14px 0!important}}
+@media print{.leaflet-tile-pane{opacity:1;filter:grayscale(1)}}
+/* simple mode on desktop: keep the choice grid a readable width, not a stretched wall */
+@media(min-width:900px){.sm>*{padding-inline:max(16px,calc((100% - 880px)/2))}.sm-tile{font-size:1.25rem;min-height:150px}.sm-tile *{font-size:inherit}.sm-q{font-size:2rem}}
