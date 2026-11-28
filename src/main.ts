@@ -7,13 +7,18 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
 import { config, families, familyFor, shapeSvg, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
 import { initialLanguage, languages, translate } from './i18n';
-import { parseData, parseValues, filterPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
+import { parseData, parseValues, partitionPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
 import { getHours, placeHours, type HoursState } from './hours';
 import type { Place, Coordinate } from './types';
+import './filters.css'; // lane-d
+import { glyphSvg } from './icons'; // lane-d
+import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, decodeFilters, defaultFilters, hashParam, isWomenOnly, loadFilters, sameFilters, saveFilters, type FilterState } from './filters'; // lane-d
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
-let selected=new Set<string>();let limit=60;let userMarker:L.CircleMarker|undefined;
+const serviceKeys=config.categories.map(c=>c.key); // lane-d
+const fx:FilterState=loadFilters(window.location.hash,serviceKeys); // lane-d: single source of truth for all filters
+let selected=fx.services;let limit=60;let userMarker:L.CircleMarker|undefined;
 let currentPlace:Place|null=null;let lastFocus:HTMLElement|null=null;let loadingId=0;
 let values=new Map<string,{value:number;label:string}>();let boundaries:L.GeoJSON|undefined;let boundaryData:GeoJSON.GeoJsonObject|undefined;
 const t=(key:string,values:Record<string,string|number>={})=>translate(language,key,values);
@@ -22,15 +27,15 @@ const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className='')=>
 const app=$('app');
 // Structure contains no source/user data. All visible UI text comes from dictionaries.
 app.innerHTML=`
- <header><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters">☷</button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
- <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox"><span data-i18n="direct"></span></label><select id="language" data-label="language"></select></div>
- <section id="filters" hidden><div id="categories" class="categories"></div><div class="tools">
+ <header><div class="search-row"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off"></label><button id="filters-button" data-title="filters" aria-expanded="false" aria-controls="filters"><span aria-hidden="true">☷</span><span id="filters-count" class="filters-count" hidden></span></button><button id="sheet-button" class="sheet-button" data-i18n="sheetButton"></button></div>
+ <div class="quick-filters"><label><input id="open" type="checkbox"><span data-i18n="openNow"></span></label><label><input id="direct" type="checkbox" checked><span data-i18n="direct"></span></label><select id="language" data-label="language"></select></div>
+ <section id="filters" hidden role="dialog" aria-modal="true" aria-labelledby="filters-title" tabindex="-1"><div class="f-head"><h1 id="filters-title" data-i18n="fTitle"></h1><button id="filters-close" class="f-close" data-label="fClose" type="button"><span aria-hidden="true">×</span></button></div><div class="f-body"><div id="categories" class="f-sections"></div><div class="tools">
  <label><input id="pick" type="checkbox"><span data-i18n="pickTime"></span></label><div id="time-controls" hidden><select id="day" data-label="day"></select><input id="time" type="time" value="15:00" data-label="time"></div>
  <label><input id="districts" type="checkbox"><span data-i18n="districts"></span></label>
  <label class="file-button"><span data-i18n="import"></span><input id="file" type="file" accept=".csv,.geojson,.json"></label>
  <label class="file-button"><span data-i18n="districtValues"></span><input id="values-file" type="file" accept=".csv"></label>
- <button id="print" data-i18n="print"></button><button id="reset" data-i18n="reset"></button>
- </div></section></header>
+ <button id="print" data-i18n="print"></button>
+ </div></div><div class="f-foot"><button id="reset" class="f-reset" type="button" data-i18n="fReset"></button><button id="f-apply" class="f-apply" type="button"></button></div></section></header>
  <main><button id="week-button" data-i18n="timeButton" aria-expanded="false" aria-controls="week-bar"></button><div id="map" data-label="map"></div><button id="locate" class="locate" data-title="locate"><span aria-hidden="true">◎</span><span data-i18n="locate"></span></button>
  <section id="panel" class="panel"><div class="panel-heading"><button id="expand" data-label="expand" aria-expanded="false"><span class="handle" aria-hidden="true"></span><strong id="count" aria-live="polite"></strong></button></div><div id="list" class="list"></div><button id="more" data-i18n="more" hidden></button></section>
  <div id="legend" hidden></div><div id="family-legend"></div></main><section id="week-bar" hidden></section>
@@ -62,9 +67,69 @@ function renderFamilyLegend(){
  const box=$('family-legend');box.replaceChildren();
  for(const f of families){const item=node('span');const icon=node('i');icon.innerHTML=shapeSvg(f);item.append(icon,node('span',f.labels[language]));box.append(item);}
 }
-function renderCategories(){
+// lane-d: filter panel (Arrels App-Filtros: sections of pill chips, "clear all" + "show N places")
+const CHECK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function fchip(key:string,label:string,on:boolean,toggle:()=>void,lead?:Node){
+ const b=node('button','','fchip');b.type='button';b.dataset.k=key;b.setAttribute('aria-pressed',String(on));
+ if(on){const c=node('span','','fcheck');c.innerHTML=CHECK;b.append(c);}
+ if(lead)b.append(lead);b.append(node('span',label));b.onclick=()=>{toggle();filtersChanged(key);};return b;
+}
+function fsection(title:string,hint?:string){
+ const f=node('fieldset','','fsection');f.append(node('legend',title));if(hint)f.append(node('p',hint,'fhint'));
+ const row=node('div','','frow');f.append(row);return {f,row};
+}
+function toggleIn<T>(set:Set<T>,v:T){set.has(v)?set.delete(v):set.add(v);}
+function renderCategories(focusKey?:string){
  const holder=$('categories');holder.replaceChildren();
- for(const c of config.categories){const b=node('button','','chip');b.append(shapeBadge(c),node('span',c.labels[language]));b.style.setProperty('--family',familyFor(c.family).color);b.setAttribute('aria-pressed',String(selected.has(c.key)));b.onclick=()=>{selected.has(c.key)?selected.delete(c.key):selected.add(c.key);b.setAttribute('aria-pressed',String(selected.has(c.key)));limit=60;render();};holder.append(b);}
+ const quick=fsection(t('fAccess'));
+ quick.row.append(
+  fchip('open',t('openNow'),fx.open,()=>{fx.open=!fx.open;}),
+  fchip('direct',t('direct'),fx.direct,()=>{fx.direct=!fx.direct;}),
+  fchip('near',t('fNear'),fx.near,()=>{fx.near=!fx.near;if(fx.near&&!location){notify('fNeedLocation');$('locate').click();}}));
+ quick.f.append(node('p',t('fDirectHelp'),'fhint'));
+ holder.append(quick.f);
+ for(const fam of families){
+  const cats=config.categories.filter(c=>c.family===fam.key);if(!cats.length)continue;
+  const sec=fsection(fam.labels[language]);sec.f.style.setProperty('--family',fam.color);
+  for(const c of cats)sec.row.append(fchip('c:'+c.key,c.labels[language],selected.has(c.key),()=>{if(selected.has(c.key)){selected.delete(c.key);for(const s of SUB_GROUPS[c.key]??[])fx.subs.delete(s);}else selected.add(c.key);},shapeBadge(c)));
+  for(const c of cats){
+   const subs=SUB_GROUPS[c.key];if(!subs||!selected.has(c.key))continue;
+   const depth=node('div','','fdepth');depth.append(node('p',t('fDepth_'+c.key),'fhint'));const row=node('div','','frow');
+   for(const s of subs)row.append(fchip('s:'+s,t(subLabelKey(s)),fx.subs.has(s),()=>toggleIn(fx.subs,s)));
+   depth.append(row);sec.f.append(depth);
+  }
+  holder.append(sec.f);
+ }
+ const dist=fsection(t('fDistricts'));
+ dist.row.append(fchip('d:all',t('fAllDistricts'),!fx.districts.size,()=>fx.districts.clear()));
+ for(const d of DISTRICTS)dist.row.append(fchip('d:'+d,d,fx.districts.has(d),()=>toggleIn(fx.districts,d)));
+ holder.append(dist.f);
+ const flags=fsection(t('fConditions'));
+ for(const f of FLAG_LIST){const g=node('span','','fglyph');g.innerHTML=glyphSvg(f,{size:20});flags.row.append(fchip('f:'+f,t('flag_'+f),fx.flags.has(f),()=>toggleIn(fx.flags,f),g));}
+ holder.append(flags.f,node('p',t('fPinnedNote'),'fnote'));
+ updateFilterUi();
+ if(focusKey)holder.querySelector<HTMLElement>(`[data-k="${CSS.escape(focusKey)}"]`)?.focus();
+}
+function updateFilterUi(){
+ const n=activeCount(fx);const badge=$('filters-count');badge.textContent=String(n);badge.hidden=!n;
+ $('filters-button').setAttribute('aria-label',t('filters')+(n?` (${t('fActive',{n})})`:''));
+ $('f-apply').textContent=t('fApply',{n:shown.length});$<HTMLButtonElement>('reset').disabled=!n;
+}
+function persistFilters(){
+ saveFilters(fx);const h=window.location.hash;if(h.startsWith('#s=')||h==='#sheet')return;
+ history.replaceState(null,'',buildHash(fx,hashParam(h,'place'))||window.location.pathname+window.location.search);
+}
+function syncControls(){$<HTMLInputElement>('open').checked=fx.open;$<HTMLInputElement>('direct').checked=fx.direct;}
+function filtersChanged(focusKey?:string){limit=60;syncControls();persistFilters();renderCategories(focusKey);render();}
+function applyFilters(next:FilterState){
+ selected.clear();for(const v of next.services)selected.add(v);
+ for(const k of ['subs','districts','flags'] as const){fx[k].clear();for(const v of next[k] as Set<never>)(fx[k] as Set<never>).add(v);}
+ fx.direct=next.direct;fx.open=next.open;fx.near=next.near;syncControls();
+}
+syncControls();
+function setFiltersOpen(open:boolean){
+ $('filters').hidden=!open;$('filters-button').setAttribute('aria-expanded',String(open));document.body.classList.toggle('filters-open',open);
+ if(open)$('filters').focus();else $('filters-button').focus();
 }
 const map=L.map('map',{zoomControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
 L.control.zoom({position:'bottomright',zoomInTitle:t('zoomIn'),zoomOutTitle:t('zoomOut')}).addTo(map);
@@ -86,6 +151,7 @@ function hoursBadge(p:Place,instant:Date,status=placeHours(p,instant,selected)){
 function walk(p:Place){return location&&p.geometry?t('walk',{min:Math.max(1,Math.round(distance(location,p.geometry.coordinates)/80))}):'';}
 function categoryName(p:Place){return (p.properties.categories||[p.properties.category]).map(k=>categoryFor(k)?.labels[language]||k).join(' · ');}
 let matching:Place[]=[], matchingSource:Place[]|undefined;
+let pinnedSet=new Set<Place>(); // lane-d: social services kept despite the filters
 let matchingWeek=false;
 function render(timeOnly=false){
  if(document.body.classList.contains('sheet-active'))return;
@@ -106,21 +172,23 @@ function render(timeOnly=false){
  };
  if(!timeOnly || matchingSource!==points || matchingWeek!==week.active){
   const source=week.active?points.filter(p=>p.properties.source==='arrels-guia'):points;
-  matching=sortPlaces(filterPlaces(source,{query:week.active?'':$<HTMLInputElement>('search').value,categories:selected,direct:!week.active&&$<HTMLInputElement>('direct').checked,open:false,at:instant}),location);
+  const part=partitionPlaces(source,{query:week.active?'':$<HTMLInputElement>('search').value,categories:selected,direct:!week.active&&fx.direct,open:false,at:instant,extra:{subs:fx.subs,districts:fx.districts,flags:fx.flags,near:fx.near?{location}:null}}); // lane-d
+  matching=[...sortPlaces(part.matches,location),...sortPlaces(part.pinned,location)];pinnedSet=new Set(part.pinned); // social services last
   matchingSource=points;matchingWeek=week.active;
  }
- const openOnly=week.active||week.picked||$<HTMLInputElement>('open').checked;
- shown=openOnly?matching.filter(p=>state(p).open):matching;
+ const openOnly=week.active||week.picked||fx.open;
+ shown=openOnly?matching.filter(p=>state(p).open||pinnedSet.has(p)):matching; // lane-d
  if(week.active){
   week.update(instant,countGuide(points,selected,state),language,t);
   drawPins(matching,p=>state(p).open);
   return;
  }
- $('count').textContent=t('count',{n:shown.length});$('list').replaceChildren();
+ {const m=shown.filter(p=>pinnedSet.has(p)).length,n=shown.length-m;$('count').textContent=m?t('countMatch',{n,m}):activeCount(fx)?t('countAll',{n}):t('count',{n});updateFilterUi();} // lane-d$('list').replaceChildren();
  if(!shown.length)$('list').append(node('p',t('empty'),'empty'));
  for(const p of shown.slice(0,limit)){
   const b=node('button','','place-row');const c=categoryForPlace(p);b.style.setProperty('--family',familyForPlace(p).color);
   const top=node('span','','row-category');top.append(shapeBadge(c),node('span',categoryName(p)));b.append(top,node('strong',p.properties.name),node('span',p.properties.address,'address'));
+  if(isWomenOnly(p))b.append(node('span',t('womenOnlyMark'),'women-label'));if(pinnedSet.has(p))b.append(node('span',t('alwaysShown'),'pinned-label')); // lane-d
   const status=hoursBadge(p,instant,state(p));if(status)b.append(status);const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));
   if(!p.geometry)b.append(node('span',t('noCoordinates'),'muted'));
   b.onclick=()=>openPlace(p);$('list').append(b);
@@ -129,9 +197,16 @@ function render(timeOnly=false){
  $('more').hidden=shown.length<=limit;
 }
 $('more').onclick=()=>{limit+=60;render();};
-for(const id of ['search','open','direct'])$(id).addEventListener(id==='search'?'input':'change',()=>{limit=60;render();if(currentPlace)fillDetail(currentPlace);});
-$('reset').onclick=()=>{selected.clear();$<HTMLInputElement>('search').value='';$<HTMLInputElement>('open').checked=false;$<HTMLInputElement>('direct').checked=false;$<HTMLInputElement>('pick').checked=false;$('time-controls').hidden=true;renderCategories();render();};
-$('filters-button').onclick=()=>{const hidden=!$('filters').hidden;$('filters').hidden=hidden;$('filters-button').setAttribute('aria-expanded',String(!hidden));};
+for(const id of ['search','open','direct'])$(id).addEventListener(id==='search'?'input':'change',()=>{limit=60;if(id!=='search'){fx[id as 'open'|'direct']=$<HTMLInputElement>(id).checked;persistFilters();if(!$('filters').hidden)renderCategories();else updateFilterUi();}render();if(currentPlace)fillDetail(currentPlace);}); // lane-d
+$('reset').onclick=()=>{applyFilters(defaultFilters());$<HTMLInputElement>('search').value='';$<HTMLInputElement>('pick').checked=false;$('time-controls').hidden=true;limit=60;persistFilters();renderCategories();render();}; // lane-d
+$('filters-button').onclick=()=>setFiltersOpen($('filters').hidden);
+$('filters-close').onclick=$('f-apply').onclick=()=>setFiltersOpen(false);
+$('filters').addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.stopPropagation();setFiltersOpen(false);return;}
+ if(e.key!=='Tab')return;
+ const items=Array.from($('filters').querySelectorAll<HTMLElement>('button:not(:disabled),input,select,a[href]')).filter(x=>x.offsetParent!==null);const first=items[0],last=items[items.length-1];
+ if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('filters'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 $('expand').onclick=()=>{const expanded=$('panel').classList.toggle('expanded');$('expand').setAttribute('aria-expanded',String(expanded));};
 let touchStart:number|null=null;
 $('expand').addEventListener('touchstart',e=>{touchStart=e.touches[0].clientY;},{passive:true});
@@ -157,10 +232,10 @@ function fillDetail(p:Place){
 function openPlace(p:Place,fromHash=false){
  if(!currentPlace)lastFocus=document.activeElement as HTMLElement;currentPlace=p;fillDetail(p);$('detail-backdrop').hidden=false;
  if(p.geometry)map.panTo([p.geometry.coordinates[1],p.geometry.coordinates[0]],{animate:false});
- if(!fromHash)history.replaceState(null,'',`#place=${encodeURIComponent(p.properties.id)}`);
+ if(!fromHash)history.replaceState(null,'',buildHash(fx,p.properties.id)); // lane-d
  $('detail-close').focus();
 }
-function closeDetail(){currentPlace=null;$('detail-backdrop').hidden=true;history.replaceState(null,'',window.location.pathname+window.location.search);lastFocus?.focus();}
+function closeDetail(){currentPlace=null;$('detail-backdrop').hidden=true;history.replaceState(null,'',buildHash(fx)||window.location.pathname+window.location.search);lastFocus?.focus();}
 $('detail-close').onclick=closeDetail;$('detail-backdrop').onclick=e=>{if(e.target===$('detail-backdrop'))closeDetail();};
 document.addEventListener('keydown',e=>{
  if(!currentPlace)return;
@@ -180,8 +255,9 @@ function resolveHash(){
  }
  if(!map.hasLayer(tiles))tiles.addTo(map);
  map.invalidateSize({pan:false});
+ {const f=decodeFilters(hashParam(hash,'f'),serviceKeys);if(f&&!sameFilters(f,fx)){applyFilters(f);saveFilters(fx);renderCategories();}} // lane-d: shared link #f=...
  render();
- const id=new URLSearchParams(window.location.hash.slice(1)).get('place');if(!id){if(currentPlace)closeDetail();return;}
+ const id=hashParam(hash,'place');if(!id){if(currentPlace)closeDetail();return;}
  const p=points.find(f=>f.properties.id===id||f.properties.aliases?.includes(id));if(p)openPlace(p,true);else if(points.length)notify('unavailable');
 }
 window.addEventListener('hashchange',resolveHash);
