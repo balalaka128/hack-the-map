@@ -18,6 +18,8 @@ import { createSimpleMode, simpleEntryButton } from './simple-mode'; // lane-b
 import { renderPlaceCard, accessBadge, saveButton, servicePills, hoursBlock, flagLines, uiIcon } from './place-card'; // lane-c
 import './filters.css'; // lane-d
 import { glyphSvg } from './icons'; // lane-d
+import { ensureDistricts } from './district';
+import { applyOverrides, loadOverrides, subscribeOverrides } from './shared/overrides';
 import { DISTRICTS, FLAG_LIST, SUB_GROUPS, subLabelKey, activeCount, buildHash, decodeFilters, defaultFilters, hashParam, isWomenOnly, loadFilters, sameFilters, saveFilters, type FilterState } from './filters'; // lane-d
 import { askPrintSize, glyphForPlace, mountPrint, numberItems, printNow, type PrintOptions } from './print'; // lane-e
 import { createRouteView } from './route-view'; // lane-e
@@ -342,10 +344,12 @@ $('locate').onclick=()=>{
   map.setView([location[1],location[0]],15,{animate:false});render();if(currentPlace)fillDetail(currentPlace);
  },()=>notify('geolocationError'),{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
 };
+let rawData:ParsedPlaces|undefined;
+subscribeOverrides(()=>{if(rawData)adopt(rawData);}); // admin demo: another tab saved an edit
 function adopt(data:ParsedPlaces,fitToData=false){
  $('notice').hidden=true;
  if(data.skipped)notify('skipped_rows',{n:data.skipped});
- points=data;limit=60;
+ rawData=data;points=applyOverrides(data,loadOverrides());limit=60; // admin demo: public edits from the panel (src/shared/overrides.ts)
  const hashId=new URLSearchParams(window.location.hash.slice(1)).get('place');
  if(currentPlace&&!points.some(p=>p.properties.id===hashId||p.properties.aliases?.includes(hashId||'')))closeDetail();
  resolveHash();
@@ -374,7 +378,7 @@ async function readPlaces(url:URL){
 function loadGuide(){
  // arrels-data: Arrels database is the main layer; the city open data comes as the optional "more places" layer.
  return guideRequest??=Promise.all([readPlaces(new URL('/data/arrels.geojson',window.location.href)),readPlaces(new URL('/data/more.geojson',window.location.href))])
-  .then(([arrels,city])=>guideData=combineLayers(arrels,city)).catch(error=>{guideRequest=undefined;throw error;});
+  .then(async([arrels,city])=>{/* district filter: fill missing districts by point-in-polygon */const all=combineLayers(arrels,city);await ensureDistricts(all);return guideData=all;}) .catch(error=>{guideRequest=undefined;throw error;});
 }
 let showMore=loadShowMore();
 async function loadPoints(){
