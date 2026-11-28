@@ -29,14 +29,14 @@
 .week-active .place-pin{display:grid;place-items:center;transition:opacity 170ms ease-out}
 .week-active .place-pin>span{width:24px;height:24px;margin:4px}
 .week-active .week-open>span{filter:drop-shadow(0 0 4px var(--family)) drop-shadow(0 0 2px #fff)}
-#week-range{width:100%;margin:0;padding:0;accent-color:var(--green);direction:ltr;touch-action:pan-y}
+#week-range{width:100%;margin:0}.week-range-host{display:flex;min-width:0}
 .week-chips{display:flex;gap:6px}.week-chips button{font-weight:600;font-size:.85rem}
 @media(max-width:700px){
  .sheet-button{padding-inline:10px;font-size:.86rem}
  #week-button{inset-inline-start:12px;inset-block-start:12px}
  #week-bar{display:flex;flex-wrap:wrap;gap:0 8px;padding:8px 12px max(8px,env(safe-area-inset-bottom))}
  #week-label{width:100%;font-size:1rem;padding-block:2px 4px}
- #week-range{flex:0 0 100%;min-width:0}
+ .week-range-host{flex:0 0 100%;min-width:0}
  .week-chips{margin-inline-start:auto}.week-chips button{font-size:.8rem;padding-inline:10px}
 }
 @media print{#week-bar,#week-button{display:none!important}}
