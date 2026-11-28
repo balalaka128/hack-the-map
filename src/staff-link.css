@@ -1,0 +1,5 @@
+.home-staff{display:inline-flex;align-items:center;gap:8px;align-self:center;min-height:44px;padding:6px 14px;margin-top:4px;border-radius:999px;color:var(--muted,#5E5850);font-size:14px;font-weight:500;text-decoration:none;opacity:.85}
+.home-main>.home-staff{grid-column:1/-1;justify-self:center}
+.home-staff svg{flex:none;filter:drop-shadow(0 1px 0 #1F1D1A14)}
+.home-staff:hover{background:#F1EEEC;color:var(--ink,#1F1D1A);opacity:1}
+.home-staff:focus-visible{outline:3px solid var(--ink,#1F1D1A);outline-offset:2px}
