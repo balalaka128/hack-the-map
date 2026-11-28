@@ -25,7 +25,7 @@ body.filters-open::after{content:"";position:fixed;inset:0;background:#1f1d1a66;
 #filters .tools{margin-top:0;border-top:0;padding-block:12px 20px}
 .f-foot{display:flex;align-items:center;gap:12px;padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid #E7E2DF;background:#fff;flex:none}
 .f-reset{min-height:52px;padding:0 12px;border:0;background:transparent;color:#8A2003;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.f-reset:disabled{color:#5E5850;opacity:.6;cursor:default}
+.f-reset:disabled{color:#5E5850;text-decoration:none;cursor:default}
 .f-apply{flex:1 1 auto;min-height:56px;border:0;border-radius:14px;background:#8A2003;color:#fff;font-size:18px;font-weight:600}
 .f-apply:hover{background:#6f1a02}
 #filters-button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px}
@@ -34,3 +34,5 @@ body.filters-open::after{content:"";position:fixed;inset:0;background:#1f1d1a66;
 .pinned-label{background:#efe9f5;color:#3e1d5e;border:1px solid #5B2C83}
 .pinned-label::before{content:"\1F4CC\FE0E ";}
 .women-label{background:#f7e8f3;color:#6a2159;border:1px solid #8a3c79}
+.fsection legend{float:inline-start;width:100%}
+.fsection .frow,.fsection .fhint,.fsection .fdepth{clear:both}
