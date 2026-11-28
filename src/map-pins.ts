@@ -11,14 +11,21 @@ function span(text: string) {
 }
 
 export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
+  // Open now = filled pin, closed or unknown = outline; a cluster shows how many of its places are open.
+  const openState = new Map<Place, boolean>();
+  const ownerOf = new WeakMap<L.Marker, Place>();
   const clusters = L.markerClusterGroup({
     disableClusteringAtZoom:17, maxClusterRadius:55, removeOutsideVisibleBounds:true,
     showCoverageOnHover:false, animate:false,
     iconCreateFunction: cluster => {
       const n = cluster.getChildCount();
       const size = n >= 100 ? 56 : n >= 10 ? 48 : 44;
+      let open = 0;
+      if (openState.size) for (const m of cluster.getAllChildMarkers()) { const o = ownerOf.get(m as L.Marker); if (o && openState.get(o)) open++; }
+      const html = span(String(n));
+      if (open) { const badge = span(String(open)); badge.className = 'oc'; html.append(badge); }
       return L.divIcon({
-        html:span(String(n)), className:`place-cluster ${n >= 100 ? 'c-l' : n >= 10 ? 'c-m' : 'c-s'}`,
+        html, className:`place-cluster ${n >= 100 ? 'c-l' : n >= 10 ? 'c-m' : 'c-s'}${openState.size ? (open ? ' has-open' : ' no-open') : ''}`,
         iconSize:[size,size], iconAnchor:[size/2,size/2]
       });
     }
@@ -29,6 +36,7 @@ export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
   let previousView: {center:L.LatLng;zoom:number;snap:number|undefined} | undefined;
   let needsFit = false;
 
+  const pinClass = (p: Place) => `place-pin${openState.size && !openState.get(p) ? ' is-closed' : ''}`;
   function markerFor(p: Place) {
     const existing = cache.get(p);
     if (existing) return existing;
@@ -41,15 +49,16 @@ export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
     glyph.style.setProperty('--family', family.color);
     const marker = L.marker([lat,lon], {
       title:p.properties.name, alt:p.properties.name,
-      icon:L.divIcon({html:glyph,className:'place-pin',iconSize:[36,36],iconAnchor:[18,18]})
+      icon:L.divIcon({html:glyph,className:pinClass(p),iconSize:[36,36],iconAnchor:[18,18]})
     });
+    ownerOf.set(marker, p);
     marker.on('click', () => openPlace(p));
     marker.bindTooltip(span(p.properties.name));
     cache.set(p, marker);
     return marker;
   }
 
-  return (points: Place[], isOpen?: (p: Place) => boolean) => {
+  return (points: Place[], isOpen?: (p: Place) => boolean, openNow?: (p: Place) => boolean) => {
     if (isOpen && !previousView) {
       previousView = {center:map.getCenter(),zoom:map.getZoom(),snap:map.options.zoomSnap};
       clusters.remove();
@@ -90,6 +99,14 @@ export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
         clusters.addLayers(pins);
       }
       displayed = points;
+    }
+    if (openNow && !isOpen) {
+      let changed = openState.size === 0;
+      for (const place of points) {
+        const o = openNow(place);
+        if (openState.get(place) !== o) { openState.set(place, o); changed = true; const pin = cache.get(place); if (pin) { (pin.options.icon as L.DivIcon).options.className = pinClass(place); pin.getElement()?.classList.toggle('is-closed', !o); } }
+      }
+      if (changed) clusters.refreshClusters();
     }
     if (isOpen) {
       for (const place of points) {

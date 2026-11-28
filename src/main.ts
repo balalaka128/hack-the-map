@@ -30,6 +30,7 @@ import './arrels4.css'; // final-visual: home, tab bar, header and map polish, d
 import { createHome, languagePill } from './home'; // final-visual
 import './final-b.css'; // final-visual2: card, filters, print, dialogs after the designer
 import './final-c.css'; // final-visual3: services list screen (App-Servicios), list|map switch, two panes
+import './v2.css'; // v2: last
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -289,7 +290,7 @@ function render(timeOnly=false){
   if(!p.geometry)b.append(node('span',t('noCoordinates'),'muted'));
   b.onclick=()=>openPlace(p);$('list').append(b);
  }
- drawPins(shown);
+ drawPins(shown,undefined,p=>{const h=state(p);return h.known&&h.open;});
  $('more').hidden=shown.length<=limit;
 }
 $('more').onclick=()=>{limit+=60;render();};

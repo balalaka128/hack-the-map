@@ -3,7 +3,7 @@ import type L from 'leaflet';
 import { config, familyFor, isRtl, type Language } from './config';
 import { distance } from './data';
 import { madridWall, placeHours, type HoursState } from './hours';
-import { glyphSvg } from './icons';
+import { glyphTile } from './icons';
 import { initialLanguage, languages, translate } from './i18n';
 import { matchesGoal, servicesOf } from './need';
 import type { Coordinate, Place } from './types';
@@ -217,7 +217,7 @@ export function createSimpleMode(deps: SimpleDeps) {
     for (const g of SIMPLE_GOALS) {
       const color = familyFor(config.categories.find(c => c.key === g.category)?.family ?? 'basic').color;
       const name = t('sm_goal_' + g.key);
-      const b = button('sm-tile', `<span class="sm-glyph" style="--c:${color}">${glyphSvg(g.glyph, { size: 64, color })}</span><span class="sm-cap">${name}</span>`, name, () => {
+      const b = button('sm-tile', `<span class="sm-glyph" style="--c:${color}">${glyphTile(g.glyph, { size: 88, shape: 'squircle' })}</span><span class="sm-cap">${name}</span>`, name, () => {
         speak(name, lang()); goal = g.key; go(2);
       });
       grid.append(b);
@@ -280,7 +280,7 @@ export function createSimpleMode(deps: SimpleDeps) {
     const isOpen = Boolean(c.open);
     const word = isOpen ? t('sm_open') : t('sm_closed');
     const verdict = button(`sm-verdict ${isOpen ? 'is-open' : 'is-closed'}`, isOpen ? checkSvg : crossSvg, word, () => speak(word, lang()));
-    const big = el('span', 'sm-bigglyph', glyphSvg(def.glyph, { size: 88, color })); big.style.setProperty('--c', color);
+    const big = el('span', 'sm-bigglyph', glyphTile(def.glyph, { size: 112, shape: 'squircle' })); big.style.setProperty('--c', color);
     const top = el('div', 'sm-top'); top.append(big, verdict);
     const mins = el('div', 'sm-walkrow');
     mins.setAttribute('role', 'img'); mins.setAttribute('aria-label', t('sm_walk', { min: num(pick.minutes) }));
