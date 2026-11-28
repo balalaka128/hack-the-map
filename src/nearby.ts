@@ -1,3 +1,4 @@
+import { glyphTile } from './icons';
 import './nearby.css';
 import dict from './i18n/nearby.json';
 import { distance } from './data';
@@ -65,9 +66,9 @@ export function mountNearby(ctx:NearbyContext):void {
   list.replaceChildren();info.textContent=from?fill(w.from,{d:from}):'';
   if(!items.length){info.textContent=w.none;picker.hidden=false;return;}
   for(const {place,meters:m,state} of items){
-   const row=el('button','nearby-row');row.type='button';const c=categoryForPlace(place);row.style.setProperty('--category',c?.color||'#425964');
+   const row=el('button','nearby-row');row.type='button';const c=categoryForPlace(place);
    const time=state.next?new Intl.DateTimeFormat(ctx.language(),{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'}).format(state.next):'';
-   row.append(el('span','nearby-cat',c?.icon||'●'),el('strong','nearby-name',place.properties.name),el('span','nearby-dist',`${meters(m)} · ${minutes(m)}`),el('span','nearby-open',time?fill(w.until,{time}):w.now));
+   row.append((()=>{const i=el('span','nearby-cat');i.innerHTML=glyphTile(c?.key??'info',{size:30,shape:'squircle'});return i;})(),el('strong','nearby-name',place.properties.name),el('span','nearby-dist',`${meters(m)} · ${minutes(m)}`),el('span','nearby-open',time?fill(w.until,{time}):w.now));
    row.onclick=()=>{close.click();ctx.open(place);};list.append(row);
   }
  };
