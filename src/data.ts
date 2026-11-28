@@ -1,6 +1,7 @@
 import Papa from 'papaparse';
 import type { Place, Coordinate, Properties, Need, Audience, ServiceAccess } from './types';
 import { placeHours } from './hours';
+import { partition, type Criteria, type Partition } from './filters'; // lane-d
 const fields='id name category subcategory address district neighbourhood hours_text opening_hours phone notes source source_url updated_at geo_quality'.split(' ');
 export const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function stableId(s:string):string {let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return `import-${(h>>>0).toString(16)}`;}
@@ -81,13 +82,13 @@ export function parseData(text:string,format:'csv'|'geojson'):ParsedPlaces {
  if(!points.length)throw new Error('no valid places');
  return points;
 }
-export interface Filters { query:string; categories:Set<string>; direct:boolean; open:boolean; at:Date }
+export interface Filters { query:string; categories:Set<string>; direct:boolean; open:boolean; at:Date; extra?:Omit<Criteria,'query'|'categories'|'direct'|'isOpen'> } // lane-d: extra = subs, districts, flags, near, pinSocial
+// lane-d: social services stay visible under any filter (see filters.ts); matches come first, kept social services last.
+export function partitionPlaces(points:Place[],f:Filters):Partition {
+ return partition(points,{...f.extra,query:f.query,categories:f.categories,direct:f.direct,isOpen:f.open?(p=>placeHours(p,f.at,f.categories).open):undefined});
+}
 export function filterPlaces(points:Place[],f:Filters):Place[] {
- const q=normalize(f.query.trim());
- return points.filter(place=>{
-  const p=place.properties;
-  return (!q||normalize(p.name+' '+p.address).includes(q))&&(!f.categories.size||(p.categories||[p.category]).some(c=>f.categories.has(c)))&&(!f.direct||p.direct_access===true)&&(!f.open||placeHours(place,f.at,f.categories).open);
- });
+ const r=partitionPlaces(points,f);return [...r.matches,...r.pinned];
 }
 export function distance(a:Coordinate,b:Coordinate):number {
  const rad=Math.PI/180;const dlat=(b[1]-a[1])*rad;const dlon=(b[0]-a[0])*rad;
