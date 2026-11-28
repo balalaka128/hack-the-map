@@ -1,14 +1,12 @@
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { mapPins } from './map-pins';
-import { weekTime, countGuide } from './week-time';
-import { createSheetView } from './sheet-view';
-import 'leaflet.markercluster/dist/MarkerCluster.css';
-import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
-import { setWorkerUrl } from 'maplibre-gl';
+import { Map as MlMap, Marker as MlMarker } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 setWorkerUrl(workerUrl);
+import { mapPins } from './map-pins';
+import { boundsOf, districtScale, webglAvailable } from './map-gl';
+import { weekTime, countGuide } from './week-time';
+import { createSheetView } from './sheet-view';
 import './style.css';
 import { config, categoryFor, categoryForPlace, type Language } from './config';
 import { initialLanguage, languages, translate } from './i18n';
@@ -18,9 +16,9 @@ import type { Place, Coordinate } from './types';
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
-let selected=new Set<string>();let limit=60;let userMarker:L.CircleMarker|undefined;
+let selected=new Set<string>();let limit=60;let userMarker:MlMarker|undefined;
 let currentPlace:Place|null=null;let lastFocus:HTMLElement|null=null;let loadingId=0;
-let values=new Map<string,{value:number;label:string}>();let boundaries:L.GeoJSON|undefined;let boundaryData:GeoJSON.GeoJsonObject|undefined;
+let values=new Map<string,{value:number;label:string}>();let boundaryData:GeoJSON.GeoJsonObject|undefined;
 const t=(key:string,values:Record<string,string|number>={})=>translate(language,key,values);
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const node=<K extends keyof HTMLElementTagNameMap>(tag:K,text='',className='')=>{const e=document.createElement(tag);e.textContent=text;e.className=className;return e;};
@@ -46,7 +44,7 @@ $('sheet-button').onclick=()=>{ window.location.hash='sheet'; };
 const sheetView = createSheetView();
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
 for(const lang of languages){const o=node('option',lang.toUpperCase());o.value=lang;$('language').append(o);}
-$('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if(boundaries)renderBoundaries();});
+$('language').addEventListener('change',()=>{language=($('language') as HTMLSelectElement).value as Language;try{localStorage.setItem('language',language);}catch{}localize();resolveHash();if(currentPlace)fillDetail(currentPlace);if($<HTMLInputElement>('districts').checked)renderBoundaries();});
 function localize(){
  document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=t('search');
  for(const e of document.querySelectorAll<HTMLElement>('[data-i18n]'))e.textContent=t(e.dataset.i18n!);
@@ -57,22 +55,56 @@ function localize(){
  const day=$<HTMLSelectElement>('day'),previous=day.value;day.replaceChildren();
  for(let i=1;i<=7;i++){const d=i%7;const o=node('option',new Intl.DateTimeFormat(language,{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,10,22+d))));o.value=String(d);day.append(o);}
  day.value=previous||'0';renderCategories();
- if(typeof map!=='undefined'){
-  const zoomIn=document.querySelector<HTMLElement>('.leaflet-control-zoom-in');const zoomOut=document.querySelector<HTMLElement>('.leaflet-control-zoom-out');
-  if(zoomIn){zoomIn.title=t('zoomIn');zoomIn.setAttribute('aria-label',t('zoomIn'));}if(zoomOut){zoomOut.title=t('zoomOut');zoomOut.setAttribute('aria-label',t('zoomOut'));}
- }
 }
 function renderCategories(){
  const holder=$('categories');holder.replaceChildren();
  for(const c of config.categories){const b=node('button',`${c.icon} ${c.labels[language]}`,'chip');b.style.setProperty('--category',c.color);b.setAttribute('aria-pressed',String(selected.has(c.key)));b.onclick=()=>{selected.has(c.key)?selected.delete(c.key):selected.add(c.key);b.setAttribute('aria-pressed',String(selected.has(c.key)));limit=60;render();};holder.append(b);}
 }
-const map=L.map('map',{zoomControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
-L.control.zoom({position:'bottomright',zoomInTitle:t('zoomIn'),zoomOutTitle:t('zoomOut')}).addTo(map);
-map.attributionControl.addAttribution(config.tiles.attribution);
-const tiles=maplibreGL({style:config.tiles.style,attributionControl:false}).addTo(map);
+// The basemap needs WebGL; without a GPU context the app degrades to the list,
+// which stays fully usable — the map must never block viewing a place.
+let map:MlMap|null=null;
+let basemapLayers: string[]=[];
+if(webglAvailable(()=>{
+ const probe=document.createElement('canvas');
+ return probe.getContext('webgl2')||probe.getContext('webgl');
+})){
+  // preserveDrawingBuffer is a v6 canvas context attribute, kept so A4 printing
+  // does not receive a blank buffer.
+ map=new MlMap({
+  container:'map',style:config.tiles.style,
+  center:[config.center[1],config.center[0]],zoom:config.zoom,maxZoom:19,
+  attributionControl:{compact:false},
+  canvasContextAttributes:{preserveDrawingBuffer:true},fadeDuration:0,
+ });
+ map.on('error',()=>{}); // Offline tile misses stay silent, as with the old raster layer.
+ map.on('load',()=>{
+  if(!map)return;
+  // Snapshot before any overlay is added: everything in the style itself is basemap.
+  basemapLayers=map.getStyle().layers.map(layer=>layer.id);
+  document.body.dataset.mapReady='1';
+ });
+}else{
+ const note=node('div',t('mapUnavailable'),'map-unavailable');
+ note.dataset.i18n='mapUnavailable';
+ $('map').append(note);
+}
+if(map){
+ const zoomer=node('div','','zoomer');
+ for(const [label,delta] of [['zoomIn',1],['zoomOut',-1]] as const){
+  const button=node('button',delta===1?'+':'−');
+  button.dataset.title=label;
+  button.onclick=()=>{if(delta===1)map!.zoomIn();else map!.zoomOut();};
+  zoomer.append(button);
+ }
+ $('map').append(zoomer);
+}
+function setBasemapVisible(visible:boolean){
+ if(!map)return;
+ for(const id of basemapLayers)map.setLayoutProperty(id,'visibility',visible?'visible':'none');
+}
 const drawPins=mapPins(map,openPlace);
 localize();
-new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
+new ResizeObserver(()=>map?.resize()).observe($('map'));
 function notify(key:string,values:Record<string,string|number>={}){$('notice').textContent=t(key,values);$('notice').hidden=false;}
 const at = week.instant;
 function hoursBadge(p:Place,instant:Date,status=placeHours(p,instant,selected)){
@@ -154,7 +186,7 @@ function fillDetail(p:Place){
 }
 function openPlace(p:Place,fromHash=false){
  if(!currentPlace)lastFocus=document.activeElement as HTMLElement;currentPlace=p;fillDetail(p);$('detail-backdrop').hidden=false;
- if(p.geometry)map.panTo([p.geometry.coordinates[1],p.geometry.coordinates[0]],{animate:false});
+ if(p.geometry)map?.panTo(p.geometry.coordinates,{duration:0});
  if(!fromHash)history.replaceState(null,'',`#place=${encodeURIComponent(p.properties.id)}`);
  $('detail-close').focus();
 }
@@ -171,13 +203,13 @@ document.addEventListener('keydown',e=>{
 function resolveHash(){
  const hash=window.location.hash;
  if(sheetView.update(hash,guideData || [],language)){
-  tiles.remove();
+  setBasemapVisible(false);
   if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}
   if(!guideData)void loadGuide().then(()=>{if(window.location.hash===hash)resolveHash();}).catch(()=>{if(window.location.hash===hash)sheetView.showGuideError();});
   return;
  }
- if(!map.hasLayer(tiles))tiles.addTo(map);
- map.invalidateSize({pan:false});
+ setBasemapVisible(true);
+ map?.resize();
  render();
  const id=new URLSearchParams(window.location.hash.slice(1)).get('place');if(!id){if(currentPlace)closeDetail();return;}
  const p=points.find(f=>f.properties.id===id||f.properties.aliases?.includes(id));if(p)openPlace(p,true);else if(points.length)notify('unavailable');
@@ -186,8 +218,13 @@ window.addEventListener('hashchange',resolveHash);
 $('locate').onclick=()=>{
  if(!navigator.geolocation){notify('geolocationError');return;}
  navigator.geolocation.getCurrentPosition(position=>{
-  location=[position.coords.longitude,position.coords.latitude];userMarker?.remove();userMarker=L.circleMarker([location[1],location[0]],{radius:9,color:'#fff',weight:3,fillColor:'#164dcd',fillOpacity:1}).addTo(map);
-  map.setView([location[1],location[0]],15,{animate:false});render();if(currentPlace)fillDetail(currentPlace);
+  location=[position.coords.longitude,position.coords.latitude];userMarker?.remove();
+  if(map){
+   const dot=node('div','','user-dot');
+   userMarker=new MlMarker({element:dot}).setLngLat(location).addTo(map);
+   map.jumpTo({center:location,zoom:15});
+  }
+  render();if(currentPlace)fillDetail(currentPlace);
  },()=>notify('geolocationError'),{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
 };
 function adopt(data:ParsedPlaces,fitToData=false){
@@ -197,7 +234,7 @@ function adopt(data:ParsedPlaces,fitToData=false){
  const hashId=new URLSearchParams(window.location.hash.slice(1)).get('place');
  if(currentPlace&&!points.some(p=>p.properties.id===hashId||p.properties.aliases?.includes(hashId||'')))closeDetail();
  resolveHash();
- const mapped=points.filter(p=>p.geometry);if(fitToData&&mapped.length&&!currentPlace)map.fitBounds(L.latLngBounds(mapped.map(p=>[p.geometry!.coordinates[1],p.geometry!.coordinates[0]] as [number,number])),{padding:[25,25],maxZoom:15,animate:false});
+ const mapped=points.filter(p=>p.geometry);const bounds=mapped.length?boundsOf(mapped):null;if(fitToData&&bounds&&!currentPlace)map?.fitBounds(bounds,{padding:25,maxZoom:15,duration:0});
 }
 async function importFile(file:File,asValues=false){
  try{
@@ -232,15 +269,45 @@ async function loadPoints(){
   adopt(data,Boolean(override));
  }catch{if(id===loadingId)notify('error');}
 }
+let districtTip:HTMLElement|undefined;
 function renderBoundaries(){
- boundaries?.remove();if(!boundaryData||!$<HTMLInputElement>('districts').checked){$('legend').hidden=true;return;}
- const nums=[...values.values()].map(x=>x.value),min=Math.min(...nums),max=Math.max(...nums);
- const color=(value:number)=>{const ratio=max===min ? .5 : (value-min)/(max-min);return `hsl(161, 35%, ${90-ratio*60}%)`;};
- boundaries=L.geoJSON(boundaryData,{style:f=>{const value=values.get(String(Number(f?.properties.neighbourhood_code)));return {color:'#52655f',weight:1,fillOpacity:value?.value!==undefined ? .65 : 0,fillColor:value?color(value.value):'#ddd'};},onEachFeature:(f,l)=>{
-  const value=values.get(String(Number(f.properties.neighbourhood_code)));l.bindTooltip(node('span',`${f.properties.neighbourhood}${value?`: ${value.value} ${value.label}`:''}`));
- }}).addTo(map);boundaries.bringToBack();
- const legend=$('legend');legend.replaceChildren();legend.hidden=!values.size;
- if(values.size){legend.append(node('strong',t('legend')));for(const value of [min,(min+max)/2,max]){const item=node('span',new Intl.NumberFormat(language,{maximumFractionDigits:1}).format(value));const swatch=node('i');swatch.style.background=color(value);item.prepend(swatch);legend.append(item);}legend.append(node('small',t('noValue')));}
+ const on=$<HTMLInputElement>('districts').checked&&Boolean(boundaryData);
+ const showLayers=()=>{for(const id of ['districts-fill','districts-line'])try{map!.setLayoutProperty(id,'visibility',on?'visible':'none');}catch{/* layers not added yet */}};
+ if(map&&boundaryData&&on){
+  const scale=districtScale(values);
+  const collection={type:'FeatureCollection',features:(boundaryData as GeoJSON.FeatureCollection).features.map(f=>({...f,properties:{...f.properties!,value:values.get(String(Number(f.properties!.neighbourhood_code)))?.value}}))} as GeoJSON.FeatureCollection;
+  const source=map.getSource('districts') as import('maplibre-gl').GeoJSONSource|undefined;
+  if(source){source.setData(collection);showLayers();}
+  else{
+   map.addSource('districts',{type:'geojson',data:collection});
+   const ramp=['interpolate',['linear'],['get','value'],scale.min,scale.color(scale.min),scale.mid,scale.color(scale.mid),scale.max,scale.color(scale.max)] as unknown as import('maplibre-gl').ColorSpecification;
+   // Below the pin/cluster layers (and under the week veil) so boundaries never cover places.
+   map.addLayer({id:'districts-fill',type:'fill',source:'districts',paint:{
+    'fill-color':['case',['has',['get','value']],ramp,'#ddd'],
+    'fill-opacity':['case',['has',['get','value']],0.65,0]}},'clusters-bg');
+   map.addLayer({id:'districts-line',type:'line',source:'districts',paint:{'line-color':'#52655f','line-width':1}},'clusters-bg');
+  }
+  const legend=$('legend');legend.replaceChildren();legend.hidden=!values.size;
+  if(values.size){legend.append(node('strong',t('legend')));for(const value of [scale.min,scale.mid,scale.max]){const item=node('span',new Intl.NumberFormat(language,{maximumFractionDigits:1}).format(value));const swatch=node('i');swatch.style.background=scale.color(value);item.prepend(swatch);legend.append(item);}legend.append(node('small',t('noValue')));}
+ }else{
+  if(map)showLayers();
+  $('legend').hidden=true;
+ }
+ if(map&&boundaryData&&on&&!districtTip){
+  districtTip=node('div','','map-tip');
+  districtTip.hidden=true;
+  map.getContainer().append(districtTip);
+  map.on('mousemove','districts-fill',event=>{
+   const feature=event.features?.[0];
+   if(!feature){districtTip!.hidden=true;return;}
+   const value=values.get(String(Number(feature.properties?.neighbourhood_code)));
+   districtTip!.textContent=`${feature.properties?.neighbourhood}${value?`: ${value.value} ${value.label}`:''}`;
+   districtTip!.hidden=false;
+   districtTip!.style.left=`${event.point.x+12}px`;
+   districtTip!.style.top=`${event.point.y-34}px`;
+  });
+  map.on('mouseleave','districts-fill',()=>{if(districtTip)districtTip.hidden=true;});
+ }
 }
 async function loadBoundaries(){
  if(!$<HTMLInputElement>('districts').checked){renderBoundaries();return;}

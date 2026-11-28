@@ -114,5 +114,6 @@
   "timeUnknown": "{unknown} sin horario",
   "timeNow": "Ahora",
   "timeSunday": "Domingo 15:00",
-  "drugUseToggle": "Mostrar servicios para personas que consumen drogas"
+  "drugUseToggle": "Mostrar servicios para personas que consumen drogas",
+  "mapUnavailable": "El mapa no está disponible en este dispositivo"
 }

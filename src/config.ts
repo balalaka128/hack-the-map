@@ -4,7 +4,7 @@ const category = (key:string,icon:string,color:string,ca:string,es:string,en:str
 export const config = {
  center: [41.392,2.165] as [number,number], zoom: 13, timezone: 'Europe/Madrid',
  sources: {'arrels-guia':'https://www.arrelsfundacio.org/guia-practica/','opendata-bcn':'https://opendata-ajuntament.barcelona.cat/'},
- tiles: {style:'https://tiles.openfreemap.org/styles/positron',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>'},
+ tiles: {style:'https://tiles.openfreemap.org/styles/positron'},
  categories: [
   category('food','●','#9b481b','Menjar','Comida','Food'),
   category('hygiene','◆','#1b6380','Dutxa i higiene','Ducha e higiene','Shower and hygiene'),

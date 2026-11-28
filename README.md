@@ -1,6 +1,6 @@
 # Map of Help Locations
 
-A static app: Vite + TypeScript, Leaflet with a MapLibre GL vector basemap (OpenFreeMap), PapaParse, opening_hours. No server or API keys required. Python 3.12; handlers use the standard library, tests use pytest.
+A static app: Vite + TypeScript, MapLibre GL (OpenFreeMap positron vector basemap), PapaParse, opening_hours. No server or API keys required. Python 3.12; handlers use the standard library, tests use pytest.
 
 ## Your own table in 10 minutes
 
@@ -56,7 +56,7 @@ node scripts/check-phone.mjs http://127.0.0.1:4318 data/out/phone-check
 
 The script uses WebKit from `PW_PATH` (default `/home/claude/Projects/my-route-hackathon/node_modules/playwright-core`), writes a video, frames a–k, and `results.json`, and returns 1 on any error. Playwright is not added as a project dependency. Import files are taken from the neighboring folder `../proverka/`, as specified in the assignment. `CHECK_PHONE_LOCAL_ONLY=1` blocks external traffic, including worker requests; in this mode, checking real basemap downloads will expectedly fail without a cache.
 
-Basemap: the OpenFreeMap positron vector style, rendered by MapLibre GL inside Leaflet's tile pane, credited to OpenStreetMap contributors and OpenMapTiles. The color is muted only on the tiles panel; categories keep their color and icon.
+Basemap: the OpenFreeMap positron vector style, rendered natively by MapLibre GL; attribution comes from the vector source and credits OpenFreeMap, OpenMapTiles and OpenStreetMap. The positron palette is muted by design, so categories keep their color and icon; the week view dims only the basemap through a translucent GL layer beneath the pins. Devices without WebGL fall back to a notice while the list and cards stay fully usable. Pins, clusters and the boundaries layer draw as GPU symbol layers with native clustering; hover tooltips and the location dot remain DOM elements.
 
 ## Sheet for the first days
 

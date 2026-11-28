@@ -39,8 +39,8 @@ try{
   await page.goto(root.href,{waitUntil:'domcontentloaded'});
   await waitCount(()=>Number(document.querySelector('#count')?.textContent.replace(/[^0-9]/g,''))>1000);
   initialCount=await count();
-  await page.waitForFunction(()=>[...document.querySelectorAll('.leaflet-marker-pane .place-cluster, .leaflet-marker-pane .place-pin')].some(marker=>{const bounds=marker.getBoundingClientRect();return bounds.width>0&&bounds.height>0;}));
-  await page.waitForFunction(()=>!!document.querySelector('.leaflet-tile-pane canvas'),undefined,{timeout:15000});
+  await page.waitForFunction(()=>document.body.dataset.pinsReady==='1',undefined,{timeout:15000});
+  await page.waitForFunction(()=>!!document.querySelector('.maplibregl-canvas'),undefined,{timeout:15000});
   const deadline=Date.now()+(localOnly?3000:20000);while(basemapResponses.length<4&&Date.now()<deadline)await page.waitForTimeout(250);
   assert(basemapResponses.length>=4,`only ${basemapResponses.length} basemap responses`);
   assert.equal(errors.length,0,errors.join('\n'));return `${initialCount} places; ≥4 basemap responses; no page errors`;

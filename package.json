@@ -12,15 +12,11 @@
     "deploy:prod": "vercel deploy --prod"
   },
   "dependencies": {
-    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
-    "leaflet": "^1.9.4",
-    "leaflet.markercluster": "~1.5.3",
     "maplibre-gl": "^6.20.0",
     "opening_hours": "^3.9.0",
     "papaparse": "^5.5.3"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.20",
     "@types/papaparse": "^5.3.16",
     "typescript": "^5.9.3",
     "vite": "^6.4.1",

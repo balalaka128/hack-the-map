@@ -113,7 +113,8 @@
     "timeUnknown",
     "timeNow",
     "timeSunday",
-    "drugUseToggle"
+    "drugUseToggle",
+    "mapUnavailable"
   ],
   "skipped_rows": "{n} rows skipped: missing name or category",
   "sheetButton": "Make a sheet",
@@ -140,5 +141,6 @@
   "timeUnknown": "{unknown} hours unknown",
   "timeNow": "Now",
   "timeSunday": "Sunday 15:00",
-  "drugUseToggle": "Show services for people who use drugs"
+  "drugUseToggle": "Show services for people who use drugs",
+  "mapUnavailable": "The map is not available on this device"
 }
