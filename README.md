@@ -1,6 +1,6 @@
 # Map of Help Locations
 
-A static app: Vite + TypeScript, Leaflet, PapaParse, opening_hours. No server or API keys required. Python 3.12; handlers use the standard library, tests use pytest.
+A static app: Vite + TypeScript, Leaflet with a MapLibre GL vector basemap (OpenFreeMap), PapaParse, opening_hours. No server or API keys required. Python 3.12; handlers use the standard library, tests use pytest.
 
 ## Your own table in 10 minutes
 
@@ -38,9 +38,9 @@ npm test
 npm run build
 ```
 
-For an extra check in a foreign time zone: `TZ=America/New_York npm test`. The build checks TypeScript, creates a service worker with a version hash, and measures the compressed size of the offline copy, including `points.geojson`, `areas.json`, and `gaps.json`. Detailed polygons for the map and tiles are loaded separately. The limit is 300 KiB Brotli; the gzip size is reported separately. The hosting must serve Brotli for this limit.
+For an extra check in a foreign time zone: `TZ=America/New_York npm test`. The build checks TypeScript, creates a service worker with a version hash, and measures the compressed size of the offline copy, including `points.geojson`, `areas.json`, and `gaps.json`. Detailed polygons for the map and tiles are loaded separately. The limit is 700 KiB Brotli, raised from 300 KiB when the basemap moved to the MapLibre GL renderer, which added about 380 KiB; the gzip size is reported separately. The hosting must serve Brotli for this limit.
 
-The service worker is enabled only in the production build, on HTTPS or localhost. To verify it: `npm run build`, then `python3 -m http.server 4173 --directory dist`. After the first load, wait for the service worker to activate, reload the page, go offline, and check the list/cards. The app and the permanent set of points are preloaded; the basemap is cached as you browse, up to 80 tiles. Arbitrary external `?data` sets are not cached. When space runs out, the tile cache may be evicted by the browser.
+The service worker is enabled only in the production build, on HTTPS or localhost. To verify it: `npm run build`, then `python3 -m http.server 4173 --directory dist`. After the first load, wait for the service worker to activate, reload the page, go offline, and check the list/cards. The app and the permanent set of points are preloaded; the basemap is cached as you browse: vector tiles, font glyphs, sprites and the style JSON from tiles.openfreemap.org share one LRU cache of about 120 entries. Arbitrary external `?data` sets are not cached. When space runs out, the tile cache may be evicted by the browser.
 
 On a phone, the panel expands via a button or a swipe on the handle; the list is served in portions of 60. Arabic mode enables RTL; the `fr` and `ar` translations are still English with `_todo: true`. Additional English labels are marked by the `_draftKeys` array in every dictionary. Printing is A4: the map and the table of filtered places; the table continues onto the following pages if needed.
 
@@ -54,9 +54,9 @@ npm run build
 node scripts/check-phone.mjs http://127.0.0.1:4318 data/out/phone-check
 ```
 
-The script uses WebKit from `PW_PATH` (default `/home/claude/Projects/my-route-hackathon/node_modules/playwright-core`), writes a video, frames a–k, and `results.json`, and returns 1 on any error. Playwright is not added as a project dependency. Import files are taken from the neighboring folder `../proverka/`, as specified in the assignment. `CHECK_PHONE_LOCAL_ONLY=1` blocks external traffic, including worker requests; in this mode, checking real downloaded tiles will expectedly fail without a cache.
+The script uses WebKit from `PW_PATH` (default `/home/claude/Projects/my-route-hackathon/node_modules/playwright-core`), writes a video, frames a–k, and `results.json`, and returns 1 on any error. Playwright is not added as a project dependency. Import files are taken from the neighboring folder `../proverka/`, as specified in the assignment. `CHECK_PHONE_LOCAL_ONLY=1` blocks external traffic, including worker requests; in this mode, checking real basemap downloads will expectedly fail without a cache.
 
-Basemap: OSM, with HOT as a fallback and its own attribution. The color is muted only on the tiles panel; categories keep their color and icon.
+Basemap: the OpenFreeMap positron vector style, rendered by MapLibre GL inside Leaflet's tile pane, credited to OpenStreetMap contributors and OpenMapTiles. The color is muted only on the tiles panel; categories keep their color and icon.
 
 ## Sheet for the first days
 
@@ -77,4 +77,4 @@ For a video check, after building run the preview and, in another terminal, run:
 node scripts/semka-listok.mjs http://127.0.0.1:4319 ../kontsept-a/semka
 ```
 
-The script saves a WebM, phone frames 390×844, Arabic and Spanish print frames, and `results.json`. It checks link copying, its offline reload, and the time on the map. In the Linux WebKit build without a system TLS module, the real OpenStreetMap tiles for recording are fetched via Playwright's HTTPS transport.
+The script saves a WebM, phone frames 390×844, Arabic and Spanish print frames, and `results.json`. It checks link copying, its offline reload, and the time on the map. In the Linux WebKit build without a system TLS module, the real OpenFreeMap basemap requests needed for recording are fetched via Playwright's HTTPS transport.

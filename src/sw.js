@@ -2,7 +2,7 @@
 const VERSION='__VERSION__';
 const SHELL='help-map-shell-'+VERSION;
 const DATA='help-map-data-'+VERSION;
-const TILES='help-map-tiles-v2';
+const TILES='help-map-tiles-v3';
 const PRECACHE=__PRECACHE__;
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{const cache=await caches.open(SHELL);await cache.addAll(PRECACHE);await self.skipWaiting();})());
@@ -17,8 +17,11 @@ async function store(cache,request,response,max){
 self.addEventListener('fetch',event=>{
  const request=event.request;if(request.method!=='GET')return;
  const url=new URL(request.url);
- const tile=url.hostname==='tile.openstreetmap.org'||/^[a-c]\.tile\.openstreetmap\.fr$/.test(url.hostname);
- if(tile){event.respondWith((async()=>{const cache=await caches.open(TILES);const saved=await cache.match(request);if(saved)return saved;try{const response=await fetch(request);event.waitUntil(store(cache,request,response.clone(),80));return response;}catch{return new Response(null,{status:503,statusText:'Tile unavailable',headers:{'Cache-Control':'no-store'}});}})());return;}
+ // OpenFreeMap basemap: vector tiles, font glyphs, sprites and the style
+ // JSON all live on one host and share one LRU cache. The v3 cache name
+ // drops the old raster cache on activation.
+ const tile=url.hostname==='tiles.openfreemap.org';
+ if(tile){event.respondWith((async()=>{const cache=await caches.open(TILES);const saved=await cache.match(request);if(saved)return saved;try{const response=await fetch(request);event.waitUntil(store(cache,request,response.clone(),120));return response;}catch{return new Response(null,{status:503,statusText:'Tile unavailable',headers:{'Cache-Control':'no-store'}});}})());return;}
  if(request.mode==='navigate'&&url.origin===self.location.origin){event.respondWith((async()=>{try{return await fetch(request);}catch{return await caches.match('/')||Response.error();}})());return;}
  if(url.origin===self.location.origin&&url.pathname.startsWith('/assets/')){event.respondWith((async()=>await caches.match(request)||fetch(request))());return;}
  // Same-origin data only; arbitrary ?data URLs remain browser requests and

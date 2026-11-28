@@ -4,6 +4,11 @@ import { mapPins } from './map-pins';
 import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
+import { setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import 'maplibre-gl/dist/maplibre-gl.css';
+setWorkerUrl(workerUrl);
 import './style.css';
 import { config, categoryFor, categoryForPlace, type Language } from './config';
 import { initialLanguage, languages, translate } from './i18n';
@@ -63,10 +68,8 @@ function renderCategories(){
 }
 const map=L.map('map',{zoomControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
 L.control.zoom({position:'bottomright',zoomInTitle:t('zoomIn'),zoomOutTitle:t('zoomOut')}).addTo(map);
-const tileOptions={attribution:config.tiles.attribution,maxZoom:19,detectRetina:false};
-const tiles=L.tileLayer(config.tiles.primary,tileOptions);let tileFailures=0,usingFallback=false;
-tiles.on('tileerror',()=>{if(navigator.onLine&&!usingFallback&&++tileFailures>=3){usingFallback=true;map.attributionControl.removeAttribution(config.tiles.attribution);tiles.options.attribution=config.tiles.fallbackAttribution;map.attributionControl.addAttribution(config.tiles.fallbackAttribution);tiles.setUrl(config.tiles.fallback);}});
-tiles.on('tileload',()=>{tileFailures=0;});
+map.attributionControl.addAttribution(config.tiles.attribution);
+const tiles=maplibreGL({style:config.tiles.style,attributionControl:false}).addTo(map);
 const drawPins=mapPins(map,openPlace);
 localize();
 new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('map'));
