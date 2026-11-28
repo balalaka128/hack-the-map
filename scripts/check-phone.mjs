@@ -1,6 +1,6 @@
 /** Standalone phone acceptance check. Does not install anything or enter builds.
  * CHECK_PHONE_LOCAL_ONLY=1 prevents external requests (including worker fetches).
- * In this mode step a cannot pass its live-tile assertion unless already cached.
+ * In this mode step a cannot pass its live-basemap assertion unless already cached.
  */
 import {launchPhoneWebKit} from './phone-webkit.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -33,14 +33,17 @@ try{
  if(localOnly)await context.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===root.origin||u.protocol==='data:'?route.continue():route.abort('blockedbyclient');});
  await context.addInitScript(()=>localStorage.setItem('language','en'));
  page=await context.newPage();page.setDefaultTimeout(15000);
+ const basemapResponses=[];page.on('response',r=>{try{if(new URL(r.url()).hostname==='tiles.openfreemap.org'&&r.ok())basemapResponses.push(r.url());}catch{/* ignore non-URL */}});
  page.on('pageerror',error=>{errors.push(error.message);runtimeErrors.push(error.message);});page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  await step('a',async()=>{
   await page.goto(root.href,{waitUntil:'domcontentloaded'});
   await waitCount(()=>Number(document.querySelector('#count')?.textContent.replace(/[^0-9]/g,''))>1000);
   initialCount=await count();
-  await page.waitForFunction(()=>[...document.querySelectorAll('.leaflet-marker-pane .place-cluster, .leaflet-marker-pane .place-pin')].some(marker=>{const bounds=marker.getBoundingClientRect();return bounds.width>0&&bounds.height>0;}));
-  await page.waitForFunction(()=>[...document.querySelectorAll('img.leaflet-tile-loaded')].filter(i=>i.complete&&i.naturalWidth>=128).length>=4,undefined,{timeout:localOnly?3000:20000});
-  assert.equal(errors.length,0,errors.join('\n'));return `${initialCount} places; ≥4 tiles; no page errors`;
+  await page.waitForFunction(()=>document.body.dataset.pinsReady==='1',undefined,{timeout:15000});
+  await page.waitForFunction(()=>!!document.querySelector('.maplibregl-canvas'),undefined,{timeout:15000});
+  const deadline=Date.now()+(localOnly?3000:20000);while(basemapResponses.length<4&&Date.now()<deadline)await page.waitForTimeout(250);
+  assert(basemapResponses.length>=4,`only ${basemapResponses.length} basemap responses`);
+  assert.equal(errors.length,0,errors.join('\n'));return `${initialCount} places; ≥4 basemap responses; no page errors`;
  });
  await step('b',async()=>{
   await filters(true);await page.locator('#open').check();const n=await count();assert(n>0&&n<initialCount,`count ${n}, initial ${initialCount}`);await filters(false);return `${n} open`;

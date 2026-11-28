@@ -4,7 +4,7 @@ const category = (key:string,icon:string,color:string,ca:string,es:string,en:str
 export const config = {
  center: [41.392,2.165] as [number,number], zoom: 13, timezone: 'Europe/Madrid',
  sources: {'arrels-guia':'https://www.arrelsfundacio.org/guia-practica/','opendata-bcn':'https://opendata-ajuntament.barcelona.cat/'},
- tiles: {primary:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',fallback:'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',fallbackAttribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Tiles style by <a href="https://www.hotosm.org/">Humanitarian OpenStreetMap Team</a> hosted by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'},
+ tiles: {style:'https://tiles.openfreemap.org/styles/positron'},
  categories: [
   category('food','●','#9b481b','Menjar','Comida','Food'),
   category('hygiene','◆','#1b6380','Dutxa i higiene','Ducha e higiene','Shower and hygiene'),

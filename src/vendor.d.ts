@@ -7,5 +7,4 @@ declare module 'opening_hours' {
   getOpenIntervals(from:Date,to:Date):[Date,Date,boolean,string|undefined][];
  }
 }
-declare module 'leaflet.markercluster';
 declare module "./vendor/qrcode.js" { const q:(type:number,level:"L"|"M"|"Q"|"H")=>{addData(s:string):void;make():void;getModuleCount():number;isDark(r:number,c:number):boolean}; export default q; }

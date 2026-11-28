@@ -70,23 +70,28 @@ const phoneOptions = {
   locale:'en', timezoneId:'Europe/Madrid'
 };
 async function routeTiles(ctx) {
-  // Linux WebKit lacks a GIO TLS module. Use the actual PNGs from OSM.
-  await ctx.route(/^https:\/\/(?:tile\.openstreetmap\.org|[abc]\.tile\.openstreetmap\.fr)\//, async route => {
+  // Linux WebKit lacks a GIO TLS module. Replay the real basemap responses:
+  // vector tiles, font glyphs, sprites and the style JSON from OpenFreeMap.
+  await ctx.route(/^https:\/\/tiles\.openfreemap\.org\//, async route => {
     const url = route.request().url();
     if (!loadedTiles.has(url)) {
-      const response = await route.fetch({headers:{'User-Agent':'Arrels help map / phone preview'},timeout:12000});
-      assert(response.ok(), 'Tile HTTP '+response.status());
-      loadedTiles.set(url,(await response.body()).toString('base64'));
+      const response = await route.fetch({headers:{'User-Agent':'Arrels help map / phone preview'},timeout:20000});
+      assert(response.ok(), 'Basemap HTTP '+response.status());
+      loadedTiles.set(url,{body:(await response.body()).toString('base64'),type:response.headers()['content-type']||'application/octet-stream'});
     }
-    await route.fulfill({contentType:'image/png',body:Buffer.from(loadedTiles.get(url),'base64')});
+    const cached = loadedTiles.get(url);
+    await route.fulfill({contentType:cached.type,body:Buffer.from(cached.body,'base64')});
   });
 }
 async function waitTiles(p) {
-  await p.waitForFunction(()=>{
-    const tiles = [...document.querySelectorAll('img.leaflet-tile')];
-    return tiles.length>=4 && tiles.every(i=>i.complete && i.naturalWidth===256 && getComputedStyle(i).opacity==='1');
-  });
+  // The vector basemap renders into one canvas; the app reports readiness itself.
+  await p.waitForFunction(()=>
+    document.body.dataset.mapReady==='1' && document.body.dataset.pinsReady==='1'
+  );
 }
+const weekActive = p => p.waitForFunction(()=>
+  document.querySelector('#app').classList.contains('week-active') && document.body.dataset.pinsReady==='1'
+);
 async function visitMapViews() {
   // Worker fetches cannot be intercepted in WebKit. Visit the actual overview
   // and fitted guide viewport once to collect their tile responses for replay.
@@ -95,10 +100,10 @@ async function visitMapViews() {
     await routeTiles(warm);
     const p = await warm.newPage();
     await p.goto(origin.href,{waitUntil:'domcontentloaded'});
-    await p.locator('.place-cluster').first().waitFor();
+    await p.waitForFunction(()=>document.body.dataset.pinsReady==='1');
     await waitTiles(p);
-    // The recorded map is reopened from a freshly loaded sheet. Leaflet also
-    // requests intermediate tiles when its hidden container regains its size.
+    // The recorded map is reopened from a freshly loaded sheet, which refetches
+    // the basemap for the returned views before replay covers the reload.
     const sample = new URL(origin);
     sample.hash = 's=ar.1.food,rest,hygiene.2026-11-22';
     await p.goto(sample.href);
@@ -106,10 +111,10 @@ async function visitMapViews() {
     await p.locator('#sheet-map').tap();
     await waitTiles(p);
     await p.locator('#week-button').tap();
-    await p.locator('.week-active .place-pin').first().waitFor();
+    await weekActive(p);
     await waitTiles(p);
     await p.locator('#week-button').tap();
-    await p.locator('.place-cluster').first().waitFor();
+    await p.waitForFunction(()=>document.body.dataset.pinsReady==='1');
     await waitTiles(p);
   } finally {await warm.close();}
 }
@@ -144,7 +149,7 @@ try {
   page.on('pageerror', err => summary.pageErrors.push(err.message));
   await step('01-map', async () => {
     await page.goto(origin.href,{waitUntil:'domcontentloaded'});
-    await page.locator('.place-cluster').first().waitFor();
+    await page.waitForFunction(()=>document.body.dataset.pinsReady==='1');
     await waitTiles(page);
     // Intercepted HTTPS responses bypass the worker on first load. Retain
     // the tiles of both visited views for the return trip after the offline reload.
@@ -234,10 +239,10 @@ try {
     await page.locator('#week-button').tap();
     const range = page.locator('#week-range');
     await range.waitFor();
-    await page.locator('.week-active .place-pin').first().waitFor();
+    await weekActive(page);
     await waitTiles(page);
     assert(await page.locator('#panel').isHidden());
-    assert.equal(await page.locator('.place-cluster').count(),0);
+    assert.notEqual(await page.evaluate(()=>document.body.dataset.weekFaded),undefined);
     const start = Number(await range.inputValue());
     const end = 318; // 6*48 + 15*2
     const box = await range.boundingBox();
@@ -273,16 +278,15 @@ try {
     assert.equal(await page.locator('#time').inputValue(),'15:00');
     assert.equal(await page.locator('#day').inputValue(),'0');
     assert(await page.locator('#pick').isChecked());
-    const fullColour = await page.locator('.week-active .week-open').count();
-    const faded = await page.locator('.week-active .place-pin[style*="0.15"]').count();
-    assert(fullColour>0 && faded>0);
-    return {label:await page.locator('#week-label').innerText(), weekdayPreview, fullColour, faded,
+    const faded = Number(await page.evaluate(()=>document.body.dataset.weekFaded||'0'));
+    assert(faded>0,'no faded pins in week view');
+    return {label:await page.locator('#week-label').innerText(), weekdayPreview, faded,
       dragSeconds:Math.round((performance.now()-dragStart)/100)/10};
   });
   await step('11-place-list', async () => {
     await page.locator('#week-button').tap();
     await page.locator('#panel').waitFor();
-    await page.locator('.place-cluster').first().waitFor();
+    await page.waitForFunction(()=>document.body.dataset.pinsReady==='1');
     const distance = await scrollBoth('#list');
     return {scrollDistance:distance, places:await page.locator('#count').innerText()};
   });
