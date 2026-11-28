@@ -1,0 +1,28 @@
+/* Motion layer: transform and opacity only. Curves follow the approved Paris sites:
+   out-expo-ish (.2,.8,.2,1) for entrances, (.16,.9,.2,1) for sheets, short ease for press. */
+:root{--m-out:cubic-bezier(.2,.8,.2,1);--m-sheet:cubic-bezier(.16,.9,.2,1);--m-spring:cubic-bezier(.34,1.56,.64,1)}
+
+/* Press and release. Release overshoots a little (spring), press is quick. */
+button:not(:disabled):not(#expand):not(.leaflet-control *),.place-row,.routes a,.sheet-button,a.pc-btn,[role=button]:not(.leaflet-control *){
+  transition:transform 460ms var(--m-spring);
+}
+.m-down{transform:scale(.97)!important;transition:transform 90ms var(--m-out)!important}
+.place-row.m-down{transform:scale(.985)!important}
+
+/* Hover only for a real mouse. */
+@media (hover:hover) and (pointer:fine){
+  button:not(:disabled):not(#expand):not(.close):not(.fam-back):not(.leaflet-control *):not(.m-down):hover,.routes a:hover,a.pc-btn:hover{
+    transform:translateY(-1px);transition:transform 220ms var(--m-out);
+  }
+  .place-row:not(.m-down):hover{transform:translateX(2px);transition:transform 260ms var(--m-out)}
+  [dir=rtl] .place-row:not(.m-down):hover{transform:translateX(-2px)}
+  .place-pin:hover>span{transform:scale(1.12)}
+}
+.place-pin>span{transition:transform 320ms var(--m-spring);transform-origin:50% 50%}
+
+/* Exits keep the element shown while it animates out. */
+.m-exit{pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  button,.place-row,.routes a,.place-pin>span,.m-down{transition:none!important;transform:none!important}
+}
