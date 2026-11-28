@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { familyForPlace, type Language } from './config';
+import { familyForPlace, isRtl, type Language } from './config';
 import sheetCopy from './i18n/sheet.json';
 import { glyphSvg } from './icons';
 import { askPrintSize, printNow, type PrintItem } from './print';
@@ -124,7 +124,7 @@ export function createRouteView(deps: RouteDeps) {
     const copy = copyOf(lang);
     entry.textContent = t('myDay');
     entry.title = t('myDay');
-    panel.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    panel.dir = isRtl(lang) ? 'rtl' : 'ltr';
     panel.replaceChildren();
     const head = el('div', '', 'rp-head');
     const title = el('h2', t('myDay'), 'rp-title'); title.id = 'rp-title';

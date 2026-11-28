@@ -5,7 +5,7 @@ import { config } from './config';
 
 export type { Need, Audience, ReferralLimit };
 export const NEEDS=['food','rest','hygiene','charge','storage','women','dog','papers','health'] as const;
-export const SHEET_LANGUAGES=['es','ca','en','fr','ar','ro'] as const;
+export const SHEET_LANGUAGES=['es','ca','en','fr','ar','ro','ur'] as const;
 export type SheetLang=typeof SHEET_LANGUAGES[number];
 export interface Area {code:string;name:string;district:string;centroid:Coordinate}
 export interface SheetSelection {lang:SheetLang;areaCode:string;needs:Need[];start:string;showDrugUse?:boolean}

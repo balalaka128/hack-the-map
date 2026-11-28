@@ -1,6 +1,6 @@
 import './simple-mode.css';
 import type L from 'leaflet';
-import { config, familyFor, type Language } from './config';
+import { config, familyFor, isRtl, type Language } from './config';
 import { distance } from './data';
 import { madridWall, placeHours, type HoursState } from './hours';
 import { glyphSvg } from './icons';
@@ -71,7 +71,7 @@ export function formatClock(next: Date, instant: Date): { time: string; dayOffse
 
 export const mapsUrl = (c: Coordinate) => `https://www.google.com/maps/dir/?api=1&destination=${c[1]},${c[0]}&travelmode=walking`;
 
-const speechTag: Record<Language, string> = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB', fr: 'fr-FR', ar: 'ar-SA', ro: 'ro-RO' };
+const speechTag: Record<Language, string> = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB', fr: 'fr-FR', ar: 'ar-SA', ro: 'ro-RO', ur: 'ur-PK' };
 /** Best installed voice for the interface language, or undefined (the browser default then speaks). */
 export function pickVoice(voices: { lang: string }[], lang: Language): { lang: string } | undefined {
   const norm = (s: string) => s.toLowerCase().replace('_', '-');
@@ -179,7 +179,7 @@ export function createSimpleMode(deps: SimpleDeps) {
     if (!root) return;
     tapMap?.remove(); tapMap = undefined;
     const l = lang();
-    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    root.lang = l; root.dir = isRtl(l) ? 'rtl' : 'ltr';
     root.setAttribute('aria-label', t('sm_title'));
     root.replaceChildren();
 

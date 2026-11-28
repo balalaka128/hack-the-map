@@ -7,6 +7,7 @@ function walk(dir){return readdirSync(dir).flatMap(name=>statSync(`${dir}/${name
 const adminAsset=p=>p==='dist/admin.html'||p.startsWith('dist/assets/admin-');
 const files=walk('dist').filter(p=>!adminAsset(p)).filter(p=>!p.startsWith('dist/data/')||['more.geojson','arrels.geojson','areas.json','gaps.json'].includes(p.slice(10)));
 let bytes=0;let gzipBytes=0;for(const file of files){const input=readFileSync(file);const size=brotliCompressSync(input,{params:{[constants.BROTLI_PARAM_QUALITY]:11}}).length;bytes+=size;gzipBytes+=gzipSync(input).length;console.log(`${file}: ${(size/1024).toFixed(1)} KiB Brotli`);}
-console.log(`First load excluding tiles: ${(bytes/1024).toFixed(1)} KiB Brotli / 380 KiB`);
+console.log(`First load excluding tiles: ${(bytes/1024).toFixed(1)} KiB Brotli / 420 KiB`);
 console.log(`Gzip fallback: ${(gzipBytes/1024).toFixed(1)} KiB`);
-if(bytes>380*1024){console.error('Initial payload exceeds 380 KiB Brotli.');process.exit(1);}
+// Budget raised 380 -> 420 KiB on 2026-11-28: seven languages (incl. Urdu), designer home/list screens and the motion module. The admin panel (admin-*) is excluded.
+if(bytes>420*1024){console.error('Initial payload exceeds 420 KiB Brotli.');process.exit(1);}

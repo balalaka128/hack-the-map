@@ -1,8 +1,11 @@
-export type Language = 'ca'|'es'|'en'|'fr'|'ar'|'ro';
+export type Language = 'ca'|'es'|'en'|'fr'|'ar'|'ro'|'ur';
 export type FamilyKey = 'basic'|'support'|'emergency'|'health'|'rights';
 // Colour = family of services, icon = the specific service. Shape + colour together stay readable in black-and-white print.
 export interface Family { key:FamilyKey; color:string; iconColor:string; border:string; shape:'circle'|'square'|'octagon'|'hexagon'|'shield'; path:string; labels:Record<Language,string> }
-const family = (key:FamilyKey,color:string,border:string,iconColor:string,shape:Family['shape'],path:string,names:[string,string,string,string,string,string]):Family => ({key,color,border,iconColor,shape,path,labels:{ca:names[0],es:names[1],en:names[2],fr:names[3],ar:names[4],ro:names[5]}});
+// Urdu names of families and categories, keyed by the Spanish name.
+const UR:Record<string,string>={"Necesidades básicas": "بنیادی ضروریات", "Apoyo y trámites": "مدد اور کاغذی کام", "Emergencia y seguridad": "ایمرجنسی اور حفاظت", "Salud": "صحت", "Derechos": "آپ کے حقوق", "Comida": "کھانا", "Ducha e higiene": "نہانا اور صفائی", "Descansar de día": "دن میں آرام", "Dormir": "سونے کی جگہ", "Guardar cosas": "سامان رکھنے کی جگہ", "Recursos para mujeres": "خواتین کے لیے سہولتیں", "Orientación y derechos": "رہنمائی اور حقوق", "Agua potable": "پینے کا پانی", "Aseos": "واش روم", "Refugio climático": "گرمی سردی سے بچنے کی جگہ", "Wifi gratis": "مفت وائی فائی"};
+export const isRtl=(lang:string):boolean=>lang==='ar'||lang==='ur';
+const family = (key:FamilyKey,color:string,border:string,iconColor:string,shape:Family['shape'],path:string,names:[string,string,string,string,string,string]):Family => ({key,color,border,iconColor,shape,path,labels:{ca:names[0],es:names[1],en:names[2],fr:names[3],ar:names[4],ro:names[5],ur:UR[names[1]]??names[2]}});
 // Outlines on a 32x32 grid, shared by map pins, filter chips and the legend.
 export const families: Family[] = [
  family('basic','#F2B53A','#8C5E0A','#1F1D1A','circle','M16 2a14 14 0 1 0 0 28a14 14 0 1 0 0-28z',['Necessitats bàsiques','Necesidades básicas','Basic needs','Besoins essentiels','الاحتياجات الأساسية','Nevoi de bază']),
@@ -15,7 +18,7 @@ export const familyFor = (key:string):Family => families.find(f=>f.key===key) ??
 export const shapeSvg = (f:Family) => `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="${f.path}" fill="${f.color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
 export interface Category { key:string; family:FamilyKey; labels:Record<Language,string> }
-const category = (key:string,family:FamilyKey,names:[string,string,string,string,string,string]):Category => ({key,family,labels:{ca:names[0],es:names[1],en:names[2],fr:names[3],ar:names[4],ro:names[5]}});
+const category = (key:string,family:FamilyKey,names:[string,string,string,string,string,string]):Category => ({key,family,labels:{ca:names[0],es:names[1],en:names[2],fr:names[3],ar:names[4],ro:names[5],ur:UR[names[1]]??names[2]}});
 export const config = {
  center: [41.392,2.165] as [number,number], zoom: 13, timezone: 'Europe/Madrid',
  sources: {'arrels-guia':'https://www.arrelsfundacio.org/guia-practica/','opendata-bcn':'https://opendata-ajuntament.barcelona.cat/'},
