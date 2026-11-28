@@ -147,7 +147,8 @@ function init() {
   document.addEventListener('pointerdown', (e) => {
     if (!canAnimate() || !(e.target instanceof Element)) return;
     const hit = e.target.closest(PRESSABLE);
-    if (hit && !hit.closest('.leaflet-control')) { release(); pressed = hit; hit.classList.add('m-down'); }
+    // map pins are positioned by Leaflet through transform: never press-scale them
+    if (hit && !hit.closest('.leaflet-control, .leaflet-marker-icon')) { release(); pressed = hit; hit.classList.add('m-down'); }
   }, { passive: true });
   for (const type of ['pointerup', 'pointercancel', 'dragend']) document.addEventListener(type, release, { passive: true });
   document.addEventListener('pointerleave', release, { passive: true });
