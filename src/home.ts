@@ -3,6 +3,7 @@
 import { config, type Category, type Language } from './config';
 import { glyphTile } from './icons';
 import { staffLink } from './staff-link';
+import { groupsView } from './home-groups';
 
 export interface HomeOptions {
   host: HTMLElement;
@@ -76,10 +77,8 @@ export function createHome(o: HomeOptions) {
 
   function renderGrid(main: HTMLElement) {
     const nav = document.createElement('nav'); nav.className = 'home-grid'; nav.setAttribute('aria-label', t('homeNeed'));
-    for (const c of list) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'home-tile'; b.dataset.key = c.key;
-      const x = tile(c); b.append(x.span, x.label); b.onclick = () => o.onPick(c.key); nav.append(b);
-    }
+    nav.removeAttribute('aria-label'); nav.className = 'home-grid home-groups';
+    nav.append(groupsView({ t, getLanguage: o.getLanguage, list, onPick: o.onPick, rerender: render }));
     const all = document.createElement('button'); all.type = 'button'; all.className = 'home-tile home-all';
     const ic = document.createElement('span'); ic.className = 'home-tile-icon'; ic.innerHTML = uiSvg('grid', 44, 'ui home-all-svg');
     const lb = document.createElement('span'); lb.className = 'home-tile-label'; lb.textContent = t('homeAll');
