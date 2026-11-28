@@ -90,7 +90,7 @@
     "skipped_rows"
   ],
   "skipped_rows": "{n} rows skipped: missing name or category",
-  "sheetButton": "Hacer una hoja",
+  "sheetButton": "Mi lista en PDF",
   "sheetTitle": "Hoja de los primeros días",
   "sheetIntro": "Elige el idioma de la persona, el barrio y lo que necesita. La hoja sale al momento.",
   "personLanguage": "Idioma de la persona",

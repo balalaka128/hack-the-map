@@ -158,7 +158,7 @@ try {
     return {places:await page.locator('#count').innerText(),visitedTiles:loadedTiles.size};
   });
   await step('02-make-sheet', async () => {
-    await page.getByRole('button',{name:'Make a sheet'}).tap();
+    await page.getByRole('button',{name:'My list as PDF'}).tap();
     await page.locator('#sheet-language-es').waitFor();
     assert.equal(await page.locator('#sheet-area option').count(),73);
     assert.equal(await page.locator('#sheet-area optgroup').count(),10);
