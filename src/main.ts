@@ -324,7 +324,7 @@ function fillDetail(p:Place){
 }
 function openPlace(p:Place,fromHash=false){
  if(!currentPlace)lastFocus=document.activeElement as HTMLElement;currentPlace=p;fillDetail(p);$('detail-backdrop').hidden=false;
- if(p.geometry)map.panTo([p.geometry.coordinates[1],p.geometry.coordinates[0]],{animate:false});
+ if(fromHash&&p.geometry)map.panTo([p.geometry.coordinates[1],p.geometry.coordinates[0]],{animate:false}); // tap on a pin: card covers the map, keep the pin where it is
  if(!fromHash)history.replaceState(null,'',buildHash(fx,p.properties.id)); // lane-d
  $('detail').focus({preventScroll:true});
 }
