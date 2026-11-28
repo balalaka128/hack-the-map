@@ -5,6 +5,7 @@ import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
+import './place-card.css'; // lane-c
 import { glyphTile } from './icons';
 import { config, families, familyFor, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
 import { initialLanguage, languages, translate } from './i18n';
@@ -12,6 +13,7 @@ import { parseData, parseValues, filterPlaces, sortPlaces, distance, type Parsed
 import { getHours, placeHours, type HoursState } from './hours';
 import type { Place, Coordinate } from './types';
 import { createSimpleMode, simpleEntryButton } from './simple-mode'; // lane-b
+import { renderPlaceCard } from './place-card'; // lane-c
 
 let language=initialLanguage();
 let points:Place[]=[];let shown:Place[]=[];let location:Coordinate|null=null;
@@ -144,21 +146,9 @@ $('expand').addEventListener('touchstart',e=>{touchStart=e.touches[0].clientY;},
 $('expand').addEventListener('touchend',e=>{if(touchStart===null)return;const delta=e.changedTouches[0].clientY-touchStart;if(Math.abs(delta)>30){$('panel').classList.toggle('expanded',delta<0);$('expand').setAttribute('aria-expanded',String(delta<0));}touchStart=null;},{passive:true});
 function safeLink(url:string){try{const parsed=new URL(url);return ['https:','http:'].includes(parsed.protocol)?parsed.href:'';}catch{return '';}}
 function link(text:string,href:string){const a=node('a',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a;}
+// lane-c: place card lives in place-card.ts
 function fillDetail(p:Place){
- const body=$('detail-body');body.replaceChildren();const prop=p.properties;const heading=node('h1',prop.name);heading.id='detail-title';
- body.append(node('div',categoryName(p),'eyebrow'),heading);const status=hoursBadge(p,at());if(status)body.append(status);
- body.append(node('p',prop.address));if(!p.geometry)body.append(node('p',t('noCoordinates'),'muted'));
- body.append(node('h2',t('hours')),node('p',prop.hours_text||t('noHours')));
- if(prop.direct_access===true)body.append(node('p',t('direct'),'badge is-open'));
- if(prop.phone){const phone=node('p');phone.append(link(prop.phone,`tel:${prop.phone.split(';')[0].replace(/[^+\d]/g,'')}`));body.append(phone);}
- if(prop.notes)body.append(node('h2',t('notes')),node('p',prop.notes));
- if(location&&p.geometry)body.append(node('p',walk(p),'walk'),node('p',t('straightLine'),'muted'));
- if(p.geometry){
-  const [lon,lat]=p.geometry.coordinates;const routes=node('div','','routes');
-  routes.append(node('h2',t('directions')),link(t('google'),`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`),link(t('osm'),`https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=;${lat},${lon}`));body.append(routes);
- }
- const footer=node('footer');const source=safeLink(prop.source_url);footer.append(node('span',t('source')+': '));footer.append(source?link(prop.source,source):node('span',prop.source));
- if(prop.updated_at)footer.append(node('p',t('updated')+': '+prop.updated_at));body.append(footer);
+ renderPlaceCard($('detail-body'),{place:p,points,language,t,instant:at(),location,open:q=>openPlace(q),pageUrl:window.location.origin+window.location.pathname+window.location.search});
 }
 function openPlace(p:Place,fromHash=false){
  if(!currentPlace)lastFocus=document.activeElement as HTMLElement;currentPlace=p;fillDetail(p);$('detail-backdrop').hidden=false;

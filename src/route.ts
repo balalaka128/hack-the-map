@@ -21,7 +21,7 @@ export interface RouteStep {
 
 /** Minutes a visit is planned to take. */
 export const VISIT_MINUTES = 45;
-const WHATSAPP_LIMIT = 600;
+export const WHATSAPP_LIMIT = 600;
 
 const toMinutes = (clock: string) => {
   const [h, m] = clock.split(':').map(Number);
