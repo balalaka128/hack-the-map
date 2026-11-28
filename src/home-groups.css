@@ -1,0 +1,26 @@
+/* Home groups: filled colour tiles, big icons, spring press comes from motion.css (.m-down). */
+.grp-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grp-tile{position:relative;min-height:150px;border:0!important;background:var(--g)!important;color:var(--gi);border-radius:24px!important;padding:16px!important;box-shadow:0 6px 16px -8px var(--g)!important;overflow:hidden;animation:grp-in .45s cubic-bezier(.34,1.56,.64,1) both}
+.grp-tile:nth-child(2){animation-delay:.05s}.grp-tile:nth-child(3){animation-delay:.1s}.grp-tile:nth-child(4){animation-delay:.15s}.grp-tile:nth-child(5){animation-delay:.2s}
+.grp-tile:hover,.grp-tile:active{background:var(--g)!important;filter:brightness(1.06)}
+.grp-basic{grid-column:1/-1;min-height:190px}
+.grp-icons{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.grp-ico{display:grid;place-items:center;line-height:0;background:#fff;border-radius:50%;padding:4px;box-shadow:0 2px 6px #0002}
+.grp-label{font-size:21px;font-weight:800;line-height:1.1}
+.grp-count{position:absolute;inset-block-start:12px;inset-inline-end:14px;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#fff;color:#1f1d1a;font-weight:800;font-size:15px;display:grid;place-items:center}
+.grp-tile:focus-visible{outline:3px solid #1f1d1a;outline-offset:3px}
+.grp-bar{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;border-radius:20px;background:var(--g)}
+.grp-back{display:grid;place-items:center;width:52px;height:52px;min-width:52px;padding:0;border:0;border-radius:50%;background:#fff;color:#1f1d1a}
+.grp-flip{display:block}[dir=rtl] .grp-flip{transform:scaleX(-1)}
+.grp-title{margin:0;font-size:22px;font-weight:800;line-height:1.1;color:#1f1d1a;overflow-wrap:anywhere}
+.grp-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;animation:grp-in .35s cubic-bezier(.2,.8,.2,1) both}
+.grp-subtile{border:2.5px solid var(--g)!important;background:color-mix(in srgb,var(--g) 16%,#fff)!important;border-radius:22px!important;min-height:132px}
+.grp-subtile .grp-ico{box-shadow:none}
+.grp-subtile .home-tile-label{font-size:17px;font-weight:700}
+.grp-subtile:focus-visible{outline:3px solid #1f1d1a;outline-offset:2px}
+@keyframes grp-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.grp-tile,.grp-sub{animation:none}}
+.home-grid.home-groups{grid-template-columns:minmax(0,1fr)!important}.grp-tile{color:var(--gi)!important}
+.grp-basic,.grp-emergency,.grp-rights{grid-column:1/-1}
+.grp-basic{min-height:160px}.grp-emergency{min-height:140px}.grp-single{min-height:130px}
+.grp-single .grp-label{font-size:19px}
