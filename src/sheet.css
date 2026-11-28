@@ -275,3 +275,28 @@ body.sheet-active #app { display: none !important; }
   .print-column-start { break-before: column; }
   .day-need h3, .city-data, .print-need-continuation { break-after: avoid; }
 }
+
+/* Day route: icon and time first, text small. */
+.sheet-modes { display: flex; gap: 6px; margin-bottom: 10px; }
+.sheet-modes .sheet-choice { flex: 1 1 0; font-weight: 650; }
+.sheet-actions .sheet-whatsapp {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  border-radius: 7px; border: 1px solid #1d7a4b; background: #1f8f57; color: #fff; font-weight: 600; text-decoration: none;
+}
+.route-sheet { padding: 16px 14px; border: 1px solid var(--paper-rule); background: #fff; }
+.route-sheet h1 { margin: 0; font-size: 1.5rem; }
+.route-date { display: block; margin-top: 2px; color: var(--quiet); font-size: .95rem; }
+.route-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 14px 0 6px; font-size: 2.1rem; line-height: 1.2; }
+.route-arrow { font-size: 1.4rem; color: var(--quiet); }
+.route-sheet[dir=rtl] .route-arrow { display: inline-block; transform: scaleX(-1); }
+.route-steps { list-style: none; margin: 0; padding: 0; }
+.route-step {
+  position: relative; display: grid; grid-template-columns: 3rem auto 1fr; align-items: center; gap: 4px 12px;
+  padding: 12px 0; border-top: 1px solid var(--paper-rule);
+}
+.route-icon { font-size: 2.4rem; line-height: 1; text-align: center; }
+.route-time { font-size: 1.9rem; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.route-body { min-width: 0; }
+.route-body strong { display: block; font-size: 1rem; overflow-wrap: anywhere; }
+.route-small { display: block; color: var(--quiet); font-size: .82rem; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .route-step { grid-template-columns: 2.4rem auto 1fr; gap: 4px 8px; } .route-time { font-size: 1.6rem; } }

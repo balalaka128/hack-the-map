@@ -24,7 +24,12 @@
     "offline": "Una vez abierta, esta página funciona sin internet.",
     "phone": "Teléfono",
     "drugUse": "Para personas que consumen drogas",
-    "limit3": "Sin derivación: máximo 3 días al año"
+    "limit3": "Sin derivación: máximo 3 días al año",
+    "viewSheet": "Hoja",
+    "viewRoute": "Ruta del día",
+    "routeTitle": "Mi día",
+    "routeEmpty": "Nada abierto este día en la guía. Pregunta en Arrels.",
+    "whatsapp": "Enviar por WhatsApp"
   },
   "ca": {
     "title": "Els teus propers 3 dies",
@@ -51,7 +56,12 @@
     "offline": "Un cop oberta, aquesta pàgina funciona sense internet.",
     "phone": "Telèfon",
     "drugUse": "Per a persones que consumeixen drogues",
-    "limit3": "Sense derivació: màxim 3 dies l'any"
+    "limit3": "Sense derivació: màxim 3 dies l'any",
+    "viewSheet": "Full",
+    "viewRoute": "Ruta del dia",
+    "routeTitle": "El meu dia",
+    "routeEmpty": "Res obert aquest dia a la guia. Pregunta a Arrels.",
+    "whatsapp": "Enviar per WhatsApp"
   },
   "en": {
     "title": "Your next 3 days",
@@ -78,7 +88,12 @@
     "offline": "Once opened, this page works without internet.",
     "phone": "Phone",
     "drugUse": "For people who use drugs",
-    "limit3": "Without a referral: 3 days a year at most"
+    "limit3": "Without a referral: 3 days a year at most",
+    "viewSheet": "Sheet",
+    "viewRoute": "Day route",
+    "routeTitle": "My day",
+    "routeEmpty": "Nothing in the guide is open this day. Ask at Arrels.",
+    "whatsapp": "Send on WhatsApp"
   },
   "fr": {
     "title": "Vos 3 prochains jours",
@@ -106,7 +121,12 @@
     "phone": "Téléphone",
     "_review": "machine translation, a native speaker must check",
     "drugUse": "Pour les personnes qui consomment des drogues",
-    "limit3": "Sans orientation : 3 jours par an au maximum"
+    "limit3": "Sans orientation : 3 jours par an au maximum",
+    "viewSheet": "Feuille",
+    "viewRoute": "Parcours du jour",
+    "routeTitle": "Ma journée",
+    "routeEmpty": "Rien n'est ouvert ce jour-là dans le guide. Demandez à Arrels.",
+    "whatsapp": "Envoyer par WhatsApp"
   },
   "ar": {
     "title": "أيامك الثلاثة القادمة",
@@ -134,7 +154,12 @@
     "phone": "الهاتف",
     "_review": "machine translation, a native speaker must check",
     "drugUse": "للأشخاص الذين يتعاطون المخدرات",
-    "limit3": "بدون إحالة: 3 أيام في السنة كحد أقصى"
+    "limit3": "بدون إحالة: 3 أيام في السنة كحد أقصى",
+    "viewSheet": "الورقة",
+    "viewRoute": "مسار اليوم",
+    "routeTitle": "يومي",
+    "routeEmpty": "لا يوجد شيء مفتوح في هذا اليوم. اسأل في أريلز.",
+    "whatsapp": "إرسال عبر واتساب"
   },
   "ro": {
     "title": "Următoarele tale 3 zile",
@@ -162,6 +187,11 @@
     "phone": "Telefon",
     "_review": "machine translation, a native speaker must check",
     "drugUse": "Pentru persoanele care consumă droguri",
-    "limit3": "Fără trimitere: cel mult 3 zile pe an"
+    "limit3": "Fără trimitere: cel mult 3 zile pe an",
+    "viewSheet": "Fișa",
+    "viewRoute": "Traseul zilei",
+    "routeTitle": "Ziua mea",
+    "routeEmpty": "Nimic deschis în această zi în ghid. Întreabă la Arrels.",
+    "whatsapp": "Trimite pe WhatsApp"
   }
 }
