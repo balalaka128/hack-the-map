@@ -90,7 +90,7 @@
     "skipped_rows"
   ],
   "skipped_rows": "{n} rows skipped: missing name or category",
-  "sheetButton": "La meva llista en PDF",
+  "sheetButton": "La meva guia en PDF",
   "sheetTitle": "Full dels primers dies",
   "sheetIntro": "Tria l'idioma de la persona, el barri i el que necessita. El full surt al moment.",
   "personLanguage": "Idioma de la persona",

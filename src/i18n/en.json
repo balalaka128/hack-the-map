@@ -90,7 +90,7 @@
     "skipped_rows"
   ],
   "skipped_rows": "{n} rows skipped: missing name or category",
-  "sheetButton": "My list as PDF",
+  "sheetButton": "My guide as PDF",
   "sheetTitle": "Sheet for the first days",
   "sheetIntro": "Pick the person's language, neighbourhood and needs. The sheet is ready at once.",
   "personLanguage": "Person's language",
