@@ -150,3 +150,7 @@ header{padding:10px 16px 8px;border-bottom:1px solid var(--line)}
 .theme-btn:hover{background:var(--cream-2)}
 .theme-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 [dir=rtl] .theme-btn{margin:0 8px 0 0}
+.home-head .lang-pill{margin-inline-start:auto}
+.home-head .theme-btn{margin-inline-start:0}
+.top-row .lang-pill{margin-inline-start:auto}
+.top-row .theme-btn{margin-inline-start:0}
