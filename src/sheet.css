@@ -311,3 +311,7 @@ body.sheet-active #app { display: none !important; }
 .route-body strong { display: block; font-size: 1rem; overflow-wrap: anywhere; }
 .route-small { display: block; color: var(--quiet); font-size: .82rem; overflow-wrap: anywhere; }
 @media (max-width: 380px) { .route-step { grid-template-columns: 2.4rem auto 1fr; gap: 4px 8px; } .route-time { font-size: 1.6rem; } }
+
+/* Women-only line: the same white-on-colour tile as the needs, small and inline. */
+.sheet-access .atile { display: inline-block; width: 20px; height: 20px; vertical-align: -5px; }
+.pc-cond .pc-chip-tile, .pc-cond svg { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; }

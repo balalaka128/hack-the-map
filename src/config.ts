@@ -8,10 +8,10 @@ export const isRtl=(lang:string):boolean=>lang==='ar'||lang==='ur';
 const family = (key:FamilyKey,color:string,border:string,iconColor:string,shape:Family['shape'],path:string,names:[string,string,string,string,string,string]):Family => ({key,color,border,iconColor,shape,path,labels:{ca:names[0],es:names[1],en:names[2],fr:names[3],ar:names[4],ro:names[5],ur:UR[names[1]]??names[2]}});
 // Outlines on a 32x32 grid, shared by map pins, filter chips and the legend.
 export const families: Family[] = [
- family('basic','#F2B53A','#8C5E0A','#1F1D1A','circle','M16 2a14 14 0 1 0 0 28a14 14 0 1 0 0-28z',['Necessitats bàsiques','Necesidades básicas','Basic needs','Besoins essentiels','الاحتياجات الأساسية','Nevoi de bază']),
+ family('basic','#F2B53A','#F2B53A','#FFFFFF','circle','M16 2a14 14 0 1 0 0 28a14 14 0 1 0 0-28z',['Necessitats bàsiques','Necesidades básicas','Basic needs','Besoins essentiels','الاحتياجات الأساسية','Nevoi de bază']),
  family('support','#2457A6','#2457A6','#FFFFFF','square','M7 3h18a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z',['Suport i tràmits','Apoyo y trámites','Support and paperwork','Soutien et démarches','الدعم والإجراءات','Sprijin și acte']),
  family('emergency','#C2361C','#C2361C','#FFFFFF','octagon','M10 2h12l8 8v12l-8 8H10l-8-8V10z',['Emergència i seguretat','Emergencia y seguridad','Emergency and safety','Urgence et sécurité','الطوارئ والأمان','Urgență și siguranță']),
- family('health','#4FB39A','#1D6B58','#1F1D1A','hexagon','M16 2l12 7v14l-12 7-12-7V9z',['Salut','Salud','Health','Santé','الصحة','Sănătate']),
+ family('health','#4FB39A','#4FB39A','#FFFFFF','hexagon','M16 2l12 7v14l-12 7-12-7V9z',['Salut','Salud','Health','Santé','الصحة','Sănătate']),
  family('rights','#5B2C83','#5B2C83','#FFFFFF','shield','M16 2l12 4v9c0 8-5 13-12 16C9 28 4 23 4 15V6z',['Drets','Derechos','Rights','Droits','الحقوق','Drepturi'])
 ];
 export const familyFor = (key:string):Family => families.find(f=>f.key===key) ?? families[4];
