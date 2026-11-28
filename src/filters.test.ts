@@ -90,16 +90,16 @@ describe('service depth, districts and flags', () => {
 });
 
 describe('direct access default and persistence', () => {
-  it('direct access is on by default and counts as no change', () => {
+  it('direct access is off by default (fountains, wifi, toilets stay visible) and counts as a change when on', () => {
     const d = defaultFilters();
-    expect(d.direct).toBe(true);
+    expect(d.direct).toBe(false);
     expect(activeCount(d)).toBe(0);
-    d.direct = false;
+    d.direct = true;
     expect(activeCount(d)).toBe(1);
   });
   it('round-trips through the hash string and rejects junk', () => {
     const s = defaultFilters();
-    s.services.add('food'); s.subs.add('lunch'); s.districts.add('Gràcia'); s.flags.add('dog'); s.open = true; s.direct = false;
+    s.services.add('food'); s.subs.add('lunch'); s.districts.add('Gràcia'); s.flags.add('dog'); s.open = true; s.direct = true;
     expect(decodeFilters(encodeFilters(s), keys)).toEqual(s);
     expect(decodeFilters('food.x.1.dog.1.0.0', keys)).toBeNull();
     expect(decodeFilters('nope....1.0.0', keys)).toBeNull();
@@ -121,6 +121,6 @@ describe('direct access default and persistence', () => {
     expect(loadFilters('#' + 'f=' + encodeFilters(s), keys, store).services.has('sleep')).toBe(true);
     const saved = defaultFilters(); saved.near = true;
     expect(loadFilters('#place=x', keys, { getItem: () => encodeFilters(saved) }).near).toBe(true);
-    expect(loadFilters('', keys, { getItem: () => 'garbage' }).direct).toBe(true);
+    expect(loadFilters('', keys, { getItem: () => 'garbage' }).direct).toBe(false);
   });
 });

@@ -23,14 +23,14 @@ export interface FilterState {
   services: Set<string>; subs: Set<string>; districts: Set<string>; flags: Set<Flag>;
   direct: boolean; open: boolean; near: boolean;
 }
-/** Prototype default: only direct-access resources (nobody is sent to a place that needs an appointment). */
+/** Prototype default: everything is visible (fountains, wifi, toilets have no referral data); "No referral needed" is an opt-in filter. */
 export const defaultFilters = (): FilterState => ({
-  services: new Set(), subs: new Set(), districts: new Set(), flags: new Set(), direct: true, open: false, near: false
+  services: new Set(), subs: new Set(), districts: new Set(), flags: new Set(), direct: false, open: false, near: false
 });
 /** Number of choices that differ from the default; this is the number shown on the filters button. */
 export function activeCount(s: FilterState): number {
   return s.services.size + s.subs.size + s.districts.size + s.flags.size +
-    Number(!s.direct) + Number(s.open) + Number(s.near);
+    Number(s.direct) + Number(s.open) + Number(s.near);
 }
 
 const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
