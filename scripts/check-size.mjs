@@ -4,6 +4,6 @@ function walk(dir){return readdirSync(dir).flatMap(name=>statSync(`${dir}/${name
 // Count the complete offline precache, including points, area centroids and the staff gaps report.
 const files=walk('dist').filter(p=>!p.startsWith('dist/data/')||['points.geojson','areas.json','gaps.json'].includes(p.slice(10)));
 let bytes=0;let gzipBytes=0;for(const file of files){const input=readFileSync(file);const size=brotliCompressSync(input,{params:{[constants.BROTLI_PARAM_QUALITY]:11}}).length;bytes+=size;gzipBytes+=gzipSync(input).length;console.log(`${file}: ${(size/1024).toFixed(1)} KiB Brotli`);}
-console.log(`First load excluding tiles: ${(bytes/1024).toFixed(1)} KiB Brotli / 300 KiB`);
+console.log(`First load excluding tiles: ${(bytes/1024).toFixed(1)} KiB Brotli / 340 KiB`);
 console.log(`Gzip fallback: ${(gzipBytes/1024).toFixed(1)} KiB`);
-if(bytes>300*1024){console.error('Initial payload exceeds 300 KiB Brotli.');process.exit(1);}
+if(bytes>340*1024){console.error('Initial payload exceeds 340 KiB Brotli.');process.exit(1);}

@@ -1,8 +1,8 @@
-export type Language = 'ca'|'es'|'en'|'fr'|'ar';
+export type Language = 'ca'|'es'|'en'|'fr'|'ar'|'ro';
 export type FamilyKey = 'basic'|'support'|'emergency'|'health'|'rights';
 // Colour = family of services, icon = the specific service. Shape + colour together stay readable in black-and-white print.
 export interface Family { key:FamilyKey; color:string; iconColor:string; shape:'circle'|'square'|'octagon'|'hexagon'|'shield'; path:string; labels:Record<Language,string> }
-const family = (key:FamilyKey,color:string,iconColor:string,shape:Family['shape'],path:string,ca:string,es:string,en:string):Family => ({key,color,iconColor,shape,path,labels:{ca,es,en,fr:en,ar:en}});
+const family = (key:FamilyKey,color:string,iconColor:string,shape:Family['shape'],path:string,ca:string,es:string,en:string):Family => ({key,color,iconColor,shape,path,labels:{ca,es,en,fr:en,ar:en,ro:en}});
 // Outlines on a 32x32 grid, shared by map pins, filter chips and the legend.
 export const families: Family[] = [
  family('basic','#F2B53A','#1F1D1A','circle','M16 2a14 14 0 1 0 0 28a14 14 0 1 0 0-28z','Necessitats bàsiques','Necesidades básicas','Basic needs'),
@@ -15,7 +15,7 @@ export const familyFor = (key:string):Family => families.find(f=>f.key===key) ??
 export const shapeSvg = (f:Family) => `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="${f.path}" fill="${f.color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
 export interface Category { key:string; icon:string; family:FamilyKey; labels:Record<Language,string> }
-const category = (key:string,icon:string,family:FamilyKey,ca:string,es:string,en:string):Category => ({key,icon,family,labels:{ca,es,en,fr:en,ar:en}});
+const category = (key:string,icon:string,family:FamilyKey,ca:string,es:string,en:string):Category => ({key,icon,family,labels:{ca,es,en,fr:en,ar:en,ro:en}});
 export const config = {
  center: [41.392,2.165] as [number,number], zoom: 13, timezone: 'Europe/Madrid',
  sources: {'arrels-guia':'https://www.arrelsfundacio.org/guia-practica/','opendata-bcn':'https://opendata-ajuntament.barcelona.cat/'},
