@@ -99,7 +99,7 @@ const icons = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
-  walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="M13 8l-2.5 4.5 2.5 2.5v5.5M10.5 12.5L7.5 14.5M13 8l3 3 2.5 1M13 15l3.5 5"/>',
+  walk: '<circle cx="13.5" cy="4.5" r="1.8"/><path d="M12.5 8.5L11 14M12.5 9.5L16 12M12.5 9.5L9.2 12M11 14l3 3.5V21M11 14l-2.2 4L7.5 21"/>',
   go: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   denied: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'
