@@ -134,7 +134,7 @@ const goalCategories = (goal: Goal | null): Set<string> | undefined =>
 export interface NeedRow { place: Place; n: number; hours: HoursState; services: Service[]; meters: number | null; reported: boolean }
 export interface NeedContext { instant: Date; location: Coordinate | null; closed: ReadonlySet<string>; all?: Place[] }
 
-const NEAR_METERS = 1800;
+export const NEAR_METERS = 1800;
 const rank = (h: HoursState) => (h.known ? (h.open ? 0 : 2) : 1);
 
 export function runNeed(points: Place[], s: NeedState, ctx: NeedContext): NeedRow[] {
