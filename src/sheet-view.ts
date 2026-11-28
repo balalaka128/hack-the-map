@@ -6,7 +6,9 @@ import {
   addDays, buildSheet, decodeSheetHash, encodeSheetHash, formatSheetDate, isoToday,
   NEEDS, SHEET_LANGUAGES, type Area, type Need, type SheetLang, type SheetRow, type SheetSelection
 } from './sheet';
-import { buildRoute, buildWhatsAppText, needIcons, whatsAppUrl } from './route';
+import { buildRoute, buildWhatsAppText, whatsAppUrl } from './route';
+import { designerTile, chatGlyph } from './arrels-tile';
+import { uiIcon } from './place-card';
 import type { Place } from './types';
 import './sheet.css';
 
@@ -39,7 +41,9 @@ function icon(symbol: string) {
 }
 
 function needIcon(need: Need) {
-  const span = icon(needIcons[need]);
+  const span = el('span', '', 'sheet-icon');
+  span.innerHTML = designerTile(need);
+  span.setAttribute('aria-hidden', 'true');
   span.dataset.need = need;
   return span;
 }
@@ -48,7 +52,10 @@ function mapLink(label: string, id: string) {
   const link = el('a', '', 'sheet-map-link');
   link.id = id;
   link.href = '#';
-  link.append(icon('↤'), label);
+  const arrow = el('span', '', 'sheet-icon flip');
+  arrow.innerHTML = uiIcon('back', 20, 'currentColor', 'ui-i');
+  arrow.setAttribute('aria-hidden', 'true');
+  link.append(arrow, label);
   return link;
 }
 
@@ -502,7 +509,7 @@ export function createSheetView() {
     const layout = el('div', '', 'builder-layout');
     const intro = el('div', '', 'sheet-intro');
     const headline = el('h1', t('sheetTitle'));
-    intro.append(headline, mapLink(t('map'), 'sheet-back'), el('p', t('sheetIntro')));
+    intro.append(mapLink(t('map'), 'sheet-back'), headline, el('p', t('sheetIntro')));
     const holder = el('div', '', 'sheet-paper-holder');
     const refresh = () => {
       draft.start = addDays(isoToday(), from);
@@ -534,13 +541,16 @@ export function createSheetView() {
     toast.setAttribute('role', 'status');
     const whatsapp = el('a', '', 'sheet-whatsapp');
     whatsapp.id = 'sheet-whatsapp';
-    whatsapp.append(icon('💬'), staffCopy.whatsapp);
+    const chat = el('span', '', 'sheet-icon');
+    chat.innerHTML = chatGlyph;
+    chat.setAttribute('aria-hidden', 'true');
+    whatsapp.append(chat, staffCopy.whatsapp);
     whatsapp.target = '_blank';
     whatsapp.rel = 'noopener noreferrer';
     send.onclick = () => { void share(draft, toast); };
-    actions.append(print, send, whatsapp, mapLink(t('map'), 'sheet-map'), toast);
+    actions.append(print, send, whatsapp, toast);
     const result = el('div', '', 'sheet-result');
-    result.append(modes, holder, actions);
+    result.append(modes, actions, holder, mapLink(t('map'), 'sheet-map'));
     layout.append(intro, settings, result);
     if (gaps) layout.append(gapDetails(gaps, staff));
     else if (gapError) layout.append(el('p', t('error')));
