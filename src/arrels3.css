@@ -91,3 +91,19 @@ body.filters-open::after{background:#8E8985cc}
 .empty{margin:12px;padding:20px 16px;border:1.5px dashed #CFC8C3;border-radius:18px;background:#fff;color:#3D3832;font-size:17px;line-height:1.4;text-align:center}
 
 @media print{body.filters-open::after{display:none!important}}
+/* final-visual4: designer pills (white, 1px line, tile icon) on one scrolling row; bigger title */
+.pc-head .pc-pills{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-inline:-20px;padding:2px 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pc-head .pc-pills::-webkit-scrollbar{display:none}
+.pc-pills .pc-pill.pc-pill-tile{flex:none;background:#fff;border:1px solid var(--line);min-height:36px;padding:0 14px 0 5px;font-size:16px;font-weight:500;white-space:nowrap;box-shadow:0 1px 0 #1F1D1A0a}
+.pc-pills .pc-pill-tile .pc-tile{--size:26px}
+.pc .pc-head h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.01em;margin-top:4px}
+@media(max-width:700px){.pc .pc-head h1{font-size:32px}}
+/* final-visual4: 7 languages in the sheet as 4+3, filters panel centred on desktop, taller Urdu lines everywhere */
+.sheet-languages{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sheet-languages .sheet-choice{padding-inline:4px;font-size:15px}
+@media(min-width:701px){#filters{inset-inline:0;margin-inline:auto;inset-block-start:72px;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px)}}
+:lang(ur) :is(h1,h2,h3,h4,p,strong,span,a,summary,li,dd,dt,small){line-height:1.8}
+:lang(ur) h1{line-height:1.7}
+:lang(ur) :is(.pc-pill,.home-tile-label,.sm-tile,.pd-choice) {padding-block:2px}
+.place-row .pc-pill,.pc-pills .pc-pill{background:#fff;border:1px solid var(--line);font-weight:500;font-size:14px;min-height:28px;padding:0 10px}
+.pc-pills .pc-pill.pc-pill-tile{padding:0 14px 0 5px;font-size:16px}
