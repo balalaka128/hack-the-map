@@ -44,11 +44,13 @@ export function mountDemo(deps: DemoDeps) {
   const panel = el('section', '', 'dm');
   panel.setAttribute('role', 'region');
   host.append(panel);
+  document.documentElement.classList.add('demo-on');
   deps.showMap();
 
   function stop() { window.clearInterval(timer); timer = 0; }
   function leave() {
     stop(); layer?.remove(); panel.remove();
+    document.documentElement.classList.remove('demo-on');
     const url = new URL(window.location.href);
     url.searchParams.delete('demo');
     history.replaceState(null, '', url.pathname + url.search + url.hash);
@@ -59,7 +61,11 @@ export function mountDemo(deps: DemoDeps) {
     pins.forEach((p, k) => p.classList.toggle('dm-pin-on', k === i));
     const progress = panel.querySelector('.dm-progress');
     if (progress) progress.textContent = t('demoStep', { n: i + 1, total: steps.length });
-    if (steps[i]?.place.geometry) map.flyTo(latlng(steps[i]), Math.max(map.getZoom(), 16), { duration: 0.9 });
+    if (steps[i]?.place.geometry) {
+      // Centre the pin in the part of the map the card leaves free (card height / 2 lower than the map centre).
+      const zoom = Math.max(map.getZoom(), 16), low = window.matchMedia('(min-width: 700px)').matches ? 0 : panel.offsetHeight / 2;
+      map.flyTo(map.unproject(map.project(latlng(steps[i]), zoom).add([0, low]), zoom), zoom, { duration: 0.9 });
+    }
   }
   function play() {
     stop();
@@ -79,7 +85,9 @@ export function mountDemo(deps: DemoDeps) {
       pins[i] = html;
       L.marker(latlng(s), { icon: L.divIcon({ html, className: 'dm-pin-wrap', iconSize: [46, 46], iconAnchor: [23, 23] }), title: `${i + 1}. ${s.place.properties.name}`, alt: s.place.properties.name, zIndexOffset: 900 }).addTo(layer!);
     });
-    map.fitBounds(L.latLngBounds(located.map(latlng)), { paddingTopLeft: [40, 60], paddingBottomRight: [40, 330], maxZoom: 16, animate: false });
+    map.invalidateSize(false);
+    const wide = window.matchMedia('(min-width: 700px)').matches;
+    map.fitBounds(L.latLngBounds(located.map(latlng)), { paddingTopLeft: [40, 60], paddingBottomRight: [40, wide ? 60 : panel.offsetHeight + 24], maxZoom: 16, animate: false });
   }
 
   function render() {
@@ -87,6 +95,10 @@ export function mountDemo(deps: DemoDeps) {
     panel.dir = isRtl(lang) ? 'rtl' : 'ltr';
     panel.setAttribute('aria-label', t('demoRoute'));
     panel.replaceChildren();
+    const grip = el('button', '', 'dm-grip'); grip.type = 'button';
+    grip.setAttribute('aria-label', t('demoRoute')); grip.setAttribute('aria-expanded', String(!panel.classList.contains('dm-min')));
+    grip.onclick = () => { panel.classList.toggle('dm-min'); grip.setAttribute('aria-expanded', String(!panel.classList.contains('dm-min'))); };
+    panel.append(grip);
     const head = el('div', '', 'dm-head');
     head.append(el('span', t('demoRoute'), 'dm-badge'), el('h2', t('demoTitle'), 'dm-title'));
     panel.append(head);
