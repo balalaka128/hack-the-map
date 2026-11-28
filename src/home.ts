@@ -3,6 +3,7 @@
 import { config, type Category, type Language } from './config';
 import { glyphTile } from './icons';
 import { staffLink } from './staff-link';
+import { resourcesLink } from './resources-entry';
 import { groupsView } from './home-groups';
 
 export interface HomeOptions {
@@ -132,6 +133,7 @@ export function createHome(o: HomeOptions) {
     intro.append(h1, p);
     const body = document.createElement('div'); body.className = 'home-body';
     if (variant === 'list') renderList(body); else renderGrid(body);
+    body.append(resourcesLink(t));
     // Desktop: intro and 112 on the left, choices on the right. Mobile: stacked in the designer's order (intro, 112, choices; list variant: intro, choices, 112).
     main.append(head, intro, emergency(), body, staffLink(t));
     host.append(main);

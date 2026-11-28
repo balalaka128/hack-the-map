@@ -1,0 +1,32 @@
+{
+  "reviewed": null,
+  "family": [
+    {"id":"large","org":"Generalitat de Catalunya","title":{"es":"Título de familia numerosa","en":"Large family card"},
+     "text":{"es":"Reconoce a las familias numerosas y da acceso a descuentos, por ejemplo en el transporte público, en matrículas o en algunos impuestos.","en":"Recognises large families and gives access to discounts, for example on public transport, school fees or some taxes."},
+     "tags":["online"],"web":"https://tramits.gencat.cat","domain":"tramits.gencat.cat","phone":"012"},
+    {"id":"single","org":"Generalitat de Catalunya","title":{"es":"Título de familia monoparental","en":"Single-parent family card"},
+     "text":{"es":"Reconoce a las familias con un solo progenitor y da acceso a descuentos parecidos a los de familia numerosa.","en":"Recognises families with one parent and gives access to discounts similar to the large family card."},
+     "tags":["online"],"web":"https://tramits.gencat.cat","domain":"tramits.gencat.cat","phone":"012"},
+    {"id":"imv","org":"Seguridad Social","title":{"es":"Ingreso Mínimo Vital","en":"Minimum Living Income"},
+     "text":{"es":"Ayuda económica para hogares con pocos ingresos. Si en el hogar hay menores, incluye un complemento de ayuda para la infancia.","en":"Money support for low-income households. If there are children at home, it adds a child support top-up."},
+     "tags":["onlineShort","noCert"],"web":"https://imv.seg-social.es","domain":"imv.seg-social.es","phone":"020"},
+    {"id":"bcn","org":"Ajuntament de Barcelona","title":{"es":"Información y trámites municipales","en":"City information and paperwork"},
+     "text":{"es":"Para preguntar por los servicios y las ayudas del Ayuntamiento. La llamada es gratuita.","en":"Ask about city services and benefits. The call is free."},
+     "tags":["freePhone"],"web":null,"domain":null,"phone":"010"}
+  ],
+  "disability": {
+    "tiles": ["move","emotion","understand","see","hear","illness"],
+    "answers": {
+      "illness": {
+        "guide": {"es":"Atención sanitaria sin tarjeta sanitaria","en":"Health care without a health card"},
+        "pending": [{"org":{"es":"Recurso de Barcelona","en":"Barcelona resource"},"title":{"es":"Dónde guardar la medicación","en":"Where to keep your medication"},"text":{"es":"Servicios que te guardan los medicamentos y te los dan cuando los necesitas.","en":"Services that store your medication and give it to you when you need it."}}]
+      }
+    },
+    "any": [
+      {"id":"cert","org":"Generalitat de Catalunya","title":{"es":"Certificado de discapacidad","en":"Disability certificate"},
+       "text":{"es":"Si te reconocen un grado del 33 % o más, el certificado es válido en toda España y da acceso a ayudas y descuentos.","en":"If you are recognised at 33% or more, the certificate is valid across Spain and gives access to benefits and discounts."},
+       "note":{"es":"Puede pedirlo otra persona en tu nombre si la autorizas. Si vives en un centro o residencia, el personal puede hacer el trámite por ti.","en":"Someone else can apply for you if you authorise them. If you live in a centre or residence, staff can do it for you."},
+       "tags":[],"web":"https://tramits.gencat.cat","domain":"tramits.gencat.cat","phone":"012"}
+    ]
+  }
+}
