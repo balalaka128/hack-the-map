@@ -23,7 +23,7 @@ body.filters-open::after{background:#8E8985cc}
 .f-head::before{content:"";position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:999px;background:#CFC8C3}
 .fchip[aria-pressed=true],.fchip[aria-pressed=true]:hover{background:var(--arrels);border-color:var(--arrels);color:#fff}
 .fchip[aria-pressed=true]:hover{background:var(--arrels-dark)}
-.f-reset{color:var(--arrels)}.f-reset:disabled{color:#5E5850}
+.f-reset{color:var(--arrels);text-decoration:underline}.f-reset:disabled{color:var(--arrels);opacity:.5;text-decoration:underline}
 .f-apply{background:var(--arrels)}.f-apply:hover{background:var(--arrels-dark)}
 .f-close,.fam-back{display:inline-flex;align-items:center;justify-content:center}
 /* place card (Arrels App-Ficha) */
