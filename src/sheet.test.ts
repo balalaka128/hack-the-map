@@ -201,3 +201,67 @@ describe('sheet selection and data',()=>{
   expect(service(canteen.properties.id,'food')).toMatchObject({referralLimit:'3_days_year',audiences:[]});
  });
 });
+
+import { buildRoute, buildWhatsAppText, whatsAppUrl } from './route';
+import type { SheetDay } from './sheet';
+
+describe('day route',()=>{
+ const row=(name:string,windows:string[],walk=10)=>({place:place(name,''),windows,walkMinutes:walk,needsAppointment:false,audiences:[],referralLimit:'' as const});
+ const day=(groups:SheetDay['groups']):SheetDay=>({date:'2026-11-28',groups});
+ it('orders steps by time and keeps visits apart',()=>{
+  const steps=buildRoute(day([
+   {need:'food',rows:[row('Menjador',['13:00–15:00'])]},
+   {need:'hygiene',rows:[row('Dutxa',['09:00–12:00'])]},
+   {need:'rest',rows:[row('Descans',['09:30–17:00'])]}
+  ]));
+  expect(steps.map(s=>s.need)).toEqual(['hygiene','rest','food']);
+  expect(steps.map(s=>s.arrive)).toEqual(['09:00','09:45','13:00']);
+  expect(steps.every(s=>s.fits)).toBe(true);
+ });
+ it('skips a need that has nothing open and does not fail',()=>{
+  const steps=buildRoute(day([{need:'food',rows:[]},{need:'rest',rows:[row('Descans',['10:00–12:00'])]}]));
+  expect(steps.map(s=>s.need)).toEqual(['rest']);
+ });
+ it('handles one need and no places at all',()=>{
+  const one=buildRoute(day([{need:'food',rows:[row('A',['12:00–14:00'])]}]));
+  expect(one).toHaveLength(1);
+  expect(one[0].arrive).toBe('12:00');
+  expect(buildRoute(day([]))).toEqual([]);
+  expect(buildRoute(day([{need:'food',rows:[]}]))).toEqual([]);
+ });
+ it('uses another place when the nearest leaves no free slot',()=>{
+  const steps=buildRoute(day([
+   {need:'hygiene',rows:[row('Dutxa',['09:00–10:00'])]},
+   {need:'food',rows:[row('Prop',['09:00–10:00']),row('Lluny',['11:00–13:00'],30)]}
+  ]));
+  expect(steps.map(s=>s.place.properties.name)).toEqual(['Dutxa','Lluny']);
+  expect(steps[1].arrive).toBe('11:00');
+ });
+ it('overlaps only when there is no other way',()=>{
+  const steps=buildRoute(day([
+   {need:'hygiene',rows:[row('A',['09:00–09:30'])]},
+   {need:'food',rows:[row('B',['09:00–09:30'])]}
+  ]));
+  expect(steps).toHaveLength(2);
+  expect(steps.some(s=>!s.fits)).toBe(true);
+ });
+ it('builds a short WhatsApp text with a link and encodes it',()=>{
+  const steps=buildRoute(day([
+   {need:'hygiene',rows:[row('Dutxa',['09:00–12:00'])]},
+   {need:'food',rows:[row('Menjador',['13:00–15:00'])]}
+  ]));
+  const link='https://htm-mapa.vercel.app/#s=en.1.food,hygiene.2026-11-28';
+  const text=buildWhatsAppText(steps,{routeTitle:'My day'},'Saturday, 28 November',link);
+  expect(text).toBe(`My day · Saturday, 28 November\n🚿 09:00 Dutxa, Dutxa\n🍽️ 13:00 Menjador, Menjador\n${link}`);
+  expect(whatsAppUrl(text).startsWith('https://wa.me/?text=')).toBe(true);
+  expect(decodeURIComponent(whatsAppUrl(text).slice('https://wa.me/?text='.length))).toBe(text);
+ });
+ it('keeps the WhatsApp text within 600 characters',()=>{
+  const long=Array.from({length:9},(_,i)=>({need:(['food','rest','hygiene','charge','storage','women','dog','papers','health'] as const)[i],
+   rows:[row('Un nom molt llarg de centre '+i+' '.repeat(1)+'x'.repeat(30),[`${String(8+i).padStart(2,'0')}:00–${String(9+i).padStart(2,'0')}:30`])]}));
+  const steps=buildRoute(day(long));
+  const text=buildWhatsAppText(steps,{routeTitle:'My day'},'Saturday, 28 November','https://htm-mapa.vercel.app/#s=en.1.food.2026-11-28');
+  expect(text.length).toBeLessThanOrEqual(600);
+  expect(text.endsWith('2026-11-28')).toBe(true);
+ });
+});

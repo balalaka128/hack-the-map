@@ -6,15 +6,12 @@ import {
   addDays, buildSheet, decodeSheetHash, encodeSheetHash, formatSheetDate, isoToday,
   NEEDS, SHEET_LANGUAGES, type Area, type Need, type SheetLang, type SheetRow, type SheetSelection
 } from './sheet';
+import { buildRoute, buildWhatsAppText, needIcons, whatsAppUrl } from './route';
 import type { Place } from './types';
 import './sheet.css';
 
 const languageNames: Record<SheetLang, string> = {
   es: 'Español', ca: 'Català', en: 'English', fr: 'Français', ar: 'العربية', ro: 'Română'
-};
-const needIcons: Record<Need, string> = {
-  food: '🍽️', rest: '🪑', hygiene: '🚿', charge: '🔌', storage: '🔐',
-  women: '♀', dog: '🐾', papers: '▤', health: '✚'
 };
 const gapKeys = {
   no_hours: 'gapNoHours', manual_hours: 'gapManualHours', no_location: 'gapNoLocation',
@@ -236,6 +233,64 @@ function renderPaper(points: Place[], area: Area, selection: SheetSelection) {
   return paper;
 }
 
+function renderRoute(points: Place[], area: Area, selection: SheetSelection) {
+  const lang = selection.lang;
+  const copy = sheetCopy[lang];
+  const day = buildSheet(points, area, selection).days[0];
+  const steps = buildRoute(day);
+  const route = el('article', '', 'route-sheet');
+  route.id = 'route-preview';
+  route.lang = lang;
+  route.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const heading = el('h1', copy.routeTitle);
+  const date = el('time', formatSheetDate(day.date, lang, {weekday:'long', day:'numeric', month:'long'}), 'route-date');
+  date.dateTime = day.date;
+  route.append(heading, date);
+  if (!steps.length) {
+    route.append(el('p', copy.routeEmpty, 'closed-day'));
+    return route;
+  }
+  const chain = el('div', '', 'route-chain');
+  chain.setAttribute('aria-hidden', 'true');
+  steps.forEach((step, index) => {
+    if (index) chain.append(el('span', '→', 'route-arrow'));
+    chain.append(needIcon(step.need));
+  });
+  const list = el('ol', '', 'route-steps');
+  for (const step of steps) {
+    const p = step.place.properties;
+    const item = el('li', '', 'route-step');
+    item.dataset.need = step.need;
+    const mark = needIcon(step.need);
+    mark.classList.add('route-icon');
+    const time = el('time', step.arrive, 'route-time');
+    time.dir = 'ltr';
+    const body = el('div', '', 'route-body');
+    const name = el('strong');
+    name.append(sourceText(p.name));
+    body.append(name);
+    const small = el('span', '', 'route-small');
+    const window = el('bdi', step.window);
+    window.dir = 'ltr';
+    small.append(window);
+    if (step.walkMinutes !== null) {
+      const [prefix, suffix] = copy.walk.split('{min}');
+      small.append(' · ', sourceText(prefix + step.walkMinutes), suffix);
+    }
+    body.append(small);
+    if (step.address) {
+      const address = sourceText(step.address);
+      const line = el('span', '', 'route-small');
+      line.append(address);
+      body.append(line);
+    }
+    item.append(mark, time, body);
+    list.append(item);
+  }
+  route.append(chain, list);
+  return route;
+}
+
 function field(label: string, className: string) {
   const section = el('fieldset', '', 'sheet-field');
   const choices = el('div', '', className);
@@ -313,6 +368,7 @@ export function createSheetView() {
   let areaError = false;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let from = 0;
+  let mode: 'sheet' | 'route' = 'sheet';
   const draft: SheetSelection = {lang:'es', areaCode:'1', needs:['food','rest'], start:isoToday(), showDrugUse:false};
   const t = (key: string) => translate(staff, key);
 
@@ -392,10 +448,22 @@ export function createSheetView() {
     return settings;
   }
 
-  async function share(selection: SheetSelection, toast: HTMLElement) {
+  function sheetUrl(selection: SheetSelection) {
     const url = new URL(window.location.href);
     url.searchParams.delete('data');
     url.hash = encodeSheetHash(selection);
+    return url;
+  }
+
+  function whatsAppLink(selection: SheetSelection, area: Area) {
+    const copy = sheetCopy[selection.lang];
+    const steps = buildRoute(buildSheet(points, area, selection).days[0]);
+    const dateLabel = formatSheetDate(selection.start, selection.lang, {weekday:'long', day:'numeric', month:'long'});
+    return whatsAppUrl(buildWhatsAppText(steps, copy, dateLabel, sheetUrl(selection).href));
+  }
+
+  async function share(selection: SheetSelection, toast: HTMLElement) {
+    const url = sheetUrl(selection);
     try {
       if (navigator.share) {
         await navigator.share({url:url.href, title:sheetCopy[selection.lang].title});
@@ -444,9 +512,18 @@ export function createSheetView() {
         document.getElementById('sheet-need-' + need)?.setAttribute('aria-pressed', String(draft.needs.includes(need)));
       for (const [offset, key] of ['today','tomorrow'].entries())
         document.getElementById('sheet-from-' + key)?.setAttribute('aria-pressed', String(from === offset));
-      holder.replaceChildren(renderPaper(points, areas!.find(a => a.code === draft.areaCode)!, draft));
+      const area = areas!.find(a => a.code === draft.areaCode)!;
+      for (const key of ['sheet', 'route'])
+        document.getElementById('sheet-mode-' + key)?.setAttribute('aria-pressed', String(mode === key));
+      holder.replaceChildren(mode === 'route' ? renderRoute(points, area, draft) : renderPaper(points, area, draft));
+      print.hidden = mode === 'route';
+      whatsapp.href = whatsAppLink(draft, area);
     };
     const settings = controls(refresh);
+    const staffCopy = sheetCopy[staff];
+    const modes = el('div', '', 'sheet-modes');
+    for (const [key, label] of [['sheet', staffCopy.viewSheet], ['route', staffCopy.viewRoute]] as const)
+      modes.append(choice(label, 'sheet-mode-' + key, mode === key, () => { mode = key; refresh(); }));
     const actions = el('div', '', 'sheet-actions');
     const print = el('button', t('printSheet'));
     print.id = 'sheet-print';
@@ -455,10 +532,15 @@ export function createSheetView() {
     send.id = 'sheet-share';
     const toast = el('span', '', 'sheet-toast');
     toast.setAttribute('role', 'status');
+    const whatsapp = el('a', '', 'sheet-whatsapp');
+    whatsapp.id = 'sheet-whatsapp';
+    whatsapp.append(icon('💬'), staffCopy.whatsapp);
+    whatsapp.target = '_blank';
+    whatsapp.rel = 'noopener noreferrer';
     send.onclick = () => { void share(draft, toast); };
-    actions.append(print, send, mapLink(t('map'), 'sheet-map'), toast);
+    actions.append(print, send, whatsapp, mapLink(t('map'), 'sheet-map'), toast);
     const result = el('div', '', 'sheet-result');
-    result.append(holder, actions);
+    result.append(modes, holder, actions);
     layout.append(intro, settings, result);
     if (gaps) layout.append(gapDetails(gaps, staff));
     else if (gapError) layout.append(el('p', t('error')));
