@@ -1,0 +1,36 @@
+{
+ "es": {
+  "homeTitle": "¿En qué te podemos apoyar?",
+  "homeSub": "Elige lo que necesitas. Puedes usar la guía sin registrarte.",
+  "homeSubList": "Elige una opción de la lista.",
+  "homeNeed": "Necesito ayuda con",
+  "homeChoose": "Elige una opción",
+  "home112": "¿Estás en peligro? Llama al 112",
+  "homeAll": "Todos los servicios",
+  "navMain": "Principal",
+  "navHome": "Inicio",
+  "navMap": "Mapa",
+  "navSaved": "Guardados",
+  "navSheet": "Hoja",
+  "savedEmpty": "Aún no has guardado ningún lugar. Toca el marcador de un lugar para guardarlo.",
+  "listView": "Lista",
+  "mapView": "Mapa"
+ },
+ "en": {
+  "homeTitle": "How can we support you?",
+  "homeSub": "Choose what you need. You can use the guide without signing up.",
+  "homeSubList": "Choose an option from the list.",
+  "homeNeed": "I need help with",
+  "homeChoose": "Choose an option",
+  "home112": "In danger? Call 112",
+  "homeAll": "All services",
+  "navMain": "Main",
+  "navHome": "Home",
+  "navMap": "Map",
+  "navSaved": "Saved",
+  "navSheet": "Sheet",
+  "savedEmpty": "You have not saved any place yet. Tap the bookmark on a place to save it.",
+  "listView": "List",
+  "mapView": "Map"
+ }
+}
