@@ -4,6 +4,7 @@ import { mapPins } from './map-pins';
 import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
 import { createVolunteerView } from './volunteer';
+import { createResourcesEntry } from './resources-entry';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
 import './arrels.css'; // arrels-visual
@@ -74,6 +75,7 @@ const simpleMode=createSimpleMode({getPlaces:()=>points,getLanguage:()=>language
 document.querySelector('main')!.append(simpleEntryButton(translate(language,'sm_open_btn'),()=>simpleMode.open()));
 const sheetView = createSheetView();
 const volunteerView = createVolunteerView();
+const resourcesEntry=createResourcesEntry({getLanguage:()=>language,t:key=>t(key),onTab:id=>{window.location.hash='';if(id==='home')showHome();else if(id==='map')showMap();else if(id==='saved')showMap(true);else window.location.hash='sheet';}});
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
 const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'English',fr:'Français',ar:'العربية',ro:'Română',ur:'اردو'};
 for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lang;$('language').append(o);}
@@ -336,6 +338,7 @@ document.addEventListener('keydown',e=>{
 });
 function resolveHash(){
  const hash=window.location.hash;
+ if(resourcesEntry.update(hash)){tiles.remove();if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}return;}
  if(volunteerView.update(hash)){tiles.remove();if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}return;}
  if(sheetView.update(hash,guideData || [],language)){
   tiles.remove();
