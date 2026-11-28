@@ -3,6 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { mapPins } from './map-pins';
 import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
+import { createVolunteerView } from './volunteer';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
 import './arrels.css'; // arrels-visual
@@ -72,6 +73,7 @@ $('sheet-button').onclick=()=>{ window.location.hash='sheet'; };
 const simpleMode=createSimpleMode({getPlaces:()=>points,getLanguage:()=>language,getLocation:()=>location,setLanguage:l=>{const s=$<HTMLSelectElement>('language');s.value=l;s.dispatchEvent(new Event('change'));}});
 document.querySelector('main')!.append(simpleEntryButton(translate(language,'sm_open_btn'),()=>simpleMode.open()));
 const sheetView = createSheetView();
+const volunteerView = createVolunteerView();
 const week = weekTime(() => { limit = 60; render(true); if(currentPlace)fillDetail(currentPlace); });
 const LANG_NAMES:Record<Language,string>={ca:'Català',es:'Castellano',en:'English',fr:'Français',ar:'العربية',ro:'Română',ur:'اردو'};
 for(const lang of languages){const o=node('option',LANG_NAMES[lang]);o.value=lang;$('language').append(o);}
@@ -334,6 +336,7 @@ document.addEventListener('keydown',e=>{
 });
 function resolveHash(){
  const hash=window.location.hash;
+ if(volunteerView.update(hash)){tiles.remove();if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}return;}
  if(sheetView.update(hash,guideData || [],language)){
   tiles.remove();
   if(currentPlace){currentPlace=null;$('detail-backdrop').hidden=true;}
