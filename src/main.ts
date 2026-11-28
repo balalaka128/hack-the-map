@@ -5,7 +5,7 @@ import { weekTime, countGuide } from './week-time';
 import { createSheetView } from './sheet-view';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import './style.css';
-import { config, categoryFor, categoryForPlace, type Language } from './config';
+import { config, families, familyFor, shapeSvg, categoryFor, categoryForPlace, familyForPlace, type Language, type Category } from './config';
 import { initialLanguage, languages, translate } from './i18n';
 import { parseData, parseValues, filterPlaces, sortPlaces, distance, type ParsedPlaces } from './data';
 import { getHours, placeHours, type HoursState } from './hours';
@@ -33,7 +33,7 @@ app.innerHTML=`
  </div></section></header>
  <main><button id="week-button" data-i18n="timeButton" aria-expanded="false" aria-controls="week-bar"></button><div id="map" data-label="map"></div><button id="locate" class="locate" data-title="locate"><span aria-hidden="true">◎</span><span data-i18n="locate"></span></button>
  <section id="panel" class="panel"><div class="panel-heading"><button id="expand" data-label="expand" aria-expanded="false"><span class="handle" aria-hidden="true"></span><strong id="count" aria-live="polite"></strong></button></div><div id="list" class="list"></div><button id="more" data-i18n="more" hidden></button></section>
- <div id="legend" hidden></div></main><section id="week-bar" hidden></section>
+ <div id="legend" hidden></div><div id="family-legend"></div></main><section id="week-bar" hidden></section>
  <div id="notice" role="status" hidden></div><div id="offline" role="status" hidden data-i18n="offline"></div>
  <div id="detail-backdrop" hidden><section id="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1"><button id="detail-close" class="close" data-label="close">×</button><div id="detail-body"></div></section></div>
  <div id="drop" hidden data-i18n="drop"></div><section id="print-table"></section>`;
@@ -51,15 +51,20 @@ function localize(){
  ($('language') as HTMLSelectElement).value=language;
  const day=$<HTMLSelectElement>('day'),previous=day.value;day.replaceChildren();
  for(let i=1;i<=7;i++){const d=i%7;const o=node('option',new Intl.DateTimeFormat(language,{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,10,22+d))));o.value=String(d);day.append(o);}
- day.value=previous||'0';renderCategories();
+ day.value=previous||'0';renderCategories();renderFamilyLegend();
  if(typeof map!=='undefined'){
   const zoomIn=document.querySelector<HTMLElement>('.leaflet-control-zoom-in');const zoomOut=document.querySelector<HTMLElement>('.leaflet-control-zoom-out');
   if(zoomIn){zoomIn.title=t('zoomIn');zoomIn.setAttribute('aria-label',t('zoomIn'));}if(zoomOut){zoomOut.title=t('zoomOut');zoomOut.setAttribute('aria-label',t('zoomOut'));}
  }
 }
+function shapeBadge(c:Category|undefined){const f=familyFor(c?.family||'rights');const s=node('span','','chip-shape');s.innerHTML=shapeSvg(f);s.append(node('span',c?.icon||'●'));s.style.setProperty('--icon',f.iconColor);return s;}
+function renderFamilyLegend(){
+ const box=$('family-legend');box.replaceChildren();
+ for(const f of families){const item=node('span');const icon=node('i');icon.innerHTML=shapeSvg(f);item.append(icon,node('span',f.labels[language]));box.append(item);}
+}
 function renderCategories(){
  const holder=$('categories');holder.replaceChildren();
- for(const c of config.categories){const b=node('button',`${c.icon} ${c.labels[language]}`,'chip');b.style.setProperty('--category',c.color);b.setAttribute('aria-pressed',String(selected.has(c.key)));b.onclick=()=>{selected.has(c.key)?selected.delete(c.key):selected.add(c.key);b.setAttribute('aria-pressed',String(selected.has(c.key)));limit=60;render();};holder.append(b);}
+ for(const c of config.categories){const b=node('button','','chip');b.append(shapeBadge(c),node('span',c.labels[language]));b.style.setProperty('--family',familyFor(c.family).color);b.setAttribute('aria-pressed',String(selected.has(c.key)));b.onclick=()=>{selected.has(c.key)?selected.delete(c.key):selected.add(c.key);b.setAttribute('aria-pressed',String(selected.has(c.key)));limit=60;render();};holder.append(b);}
 }
 const map=L.map('map',{zoomControl:false,preferCanvas:true,fadeAnimation:false,maxZoom:19}).setView(config.center,config.zoom);
 L.control.zoom({position:'bottomright',zoomInTitle:t('zoomIn'),zoomOutTitle:t('zoomOut')}).addTo(map);
@@ -114,8 +119,8 @@ function render(timeOnly=false){
  $('count').textContent=t('count',{n:shown.length});$('list').replaceChildren();
  if(!shown.length)$('list').append(node('p',t('empty'),'empty'));
  for(const p of shown.slice(0,limit)){
-  const b=node('button','','place-row');const c=categoryForPlace(p);b.style.setProperty('--category',c?.color||'#425964');
-  const top=node('span','','row-category');top.append(node('span',c?.icon||'●','category-icon'),node('span',categoryName(p)));b.append(top,node('strong',p.properties.name),node('span',p.properties.address,'address'));
+  const b=node('button','','place-row');const c=categoryForPlace(p);b.style.setProperty('--family',familyForPlace(p).color);
+  const top=node('span','','row-category');top.append(shapeBadge(c),node('span',categoryName(p)));b.append(top,node('strong',p.properties.name),node('span',p.properties.address,'address'));
   const status=hoursBadge(p,instant,state(p));if(status)b.append(status);const estimate=walk(p);if(estimate)b.append(node('span',estimate,'walk'));
   if(!p.geometry)b.append(node('span',t('noCoordinates'),'muted'));
   b.onclick=()=>openPlace(p);$('list').append(b);

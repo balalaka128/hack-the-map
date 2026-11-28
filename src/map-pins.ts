@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import 'leaflet.markercluster';
-import { categoryForPlace } from './config';
+import { categoryForPlace, familyForPlace, shapeSvg } from './config';
 import type { Place } from './types';
 
 function span(text: string) {
@@ -29,11 +29,16 @@ export function mapPins(map: L.Map, openPlace: (place: Place) => void) {
     if (existing) return existing;
     const [lon, lat] = p.geometry!.coordinates;
     const category = categoryForPlace(p);
-    const glyph = span(category?.icon || '●');
-    glyph.style.setProperty('--category', category?.color || '#425964');
+    const family = familyForPlace(p);
+    const glyph = document.createElement('span');
+    glyph.dataset.shape = family.shape;
+    glyph.innerHTML = shapeSvg(family); // static markup built from config constants only
+    glyph.append(span(category?.icon || '●'));
+    glyph.style.setProperty('--family', family.color);
+    glyph.style.setProperty('--icon', family.iconColor);
     const marker = L.marker([lat,lon], {
       title:p.properties.name, alt:p.properties.name,
-      icon:L.divIcon({html:glyph,className:'place-pin',iconSize:[28,28],iconAnchor:[14,14]})
+      icon:L.divIcon({html:glyph,className:'place-pin',iconSize:[32,32],iconAnchor:[16,16]})
     });
     marker.on('click', () => openPlace(p));
     marker.bindTooltip(span(p.properties.name));
