@@ -1,0 +1,48 @@
+/* Other resources screens: cream base, ink text, #8A2003 for actions (same look as the sheet screen). */
+body.resources-active { background: #FBF7F0; }
+body.resources-active #app { display: none !important; }
+.res-screen { display:block; --ink:#1F1D1A; --accent:#8A2003; --line:#E7E2DF; --quiet:#5E5850; color:var(--ink); max-width:480px; margin:0 auto; padding:14px 16px 96px; font-family:var(--font,'Figtree',system-ui,sans-serif); font-size:16px; line-height:1.4; overflow-wrap:anywhere; background:#FBF7F0; min-height:100dvh }
+.res-screen h1,.res-screen h2,.res-screen h3,.res-screen p { margin:0 }
+.res-screen button { font-family:inherit }
+.res-back { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border:1.5px solid var(--line); border-radius:50%; background:#fff; color:var(--ink) }
+.res-back:focus-visible,.res-btn:focus-visible,.res-choice:focus-visible,.res-guide:focus-visible,.res-row:focus-visible,.res-tab:focus-visible { outline:3px solid var(--ink); outline-offset:2px }
+.res-head { background:none; border:0; padding:0; position:static; max-width:none; display:flex; align-items:center; gap:12px; margin:14px 0 16px }
+.res-head h1 { font-size:28px; line-height:1.1; font-weight:700; letter-spacing:-.01em }
+.res-eyebrow { font-size:12px; font-weight:600; color:var(--quiet) }
+.res-tile { flex:none; display:block }
+.res-note { display:flex; gap:10px; padding:14px; border-radius:14px; background:#F1EEEC; margin-bottom:16px; font-size:15px }
+.res-note.warm { background:#F8E9E3 }
+.res-note-i { flex:none; margin-top:1px; color:var(--quiet) }
+.res-card { background:#fff; border:1.5px solid var(--line); border-radius:18px; padding:16px; margin-bottom:12px }
+.res-org { font-size:12px; font-weight:600; color:var(--quiet) }
+.res-card h3 { font-size:20px; line-height:1.2; font-weight:700; margin:4px 0 8px }
+.res-text { color:#3b3732; font-size:15px }
+.res-inset { background:#F1EEEC; border-radius:10px; padding:10px 12px; margin-top:10px; font-size:14px }
+.res-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
+.res-tag { font-size:12px; font-weight:600; border:1.5px solid var(--line); border-radius:8px; padding:3px 8px; background:#fff }
+.res-actions { display:flex; gap:8px; margin-top:12px }
+.res-btn { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:6px 10px; border-radius:999px; border:1.5px solid var(--accent); font-size:14px; font-weight:600; text-decoration:none; text-align:center; line-height:1.15 }
+.res-btn-main { background:var(--accent); color:#fff }
+.res-btn-line { background:#fff; color:var(--accent) }
+.res-btn-line b { font-weight:800 }
+.res-btn svg { flex:none }
+.res-domain { margin-top:8px; font-size:12px; color:var(--quiet) }
+.res-h2 { font-size:19px; line-height:1.25; font-weight:700; margin:20px 0 10px }
+.res-h2-rule { border-top:1.5px solid var(--line); padding-top:18px }
+.res-tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.res-choice { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:12px; min-height:96px; padding:12px; text-align:start; background:#fff; border:1.5px solid var(--line); border-radius:16px; font-size:15px; font-weight:700; color:var(--ink); cursor:pointer }
+.res-choice svg { color:var(--accent) }
+.res-choice[aria-pressed=true] { border-color:var(--accent); background:#F8E9E3 }
+.res-guide,.res-row { display:flex; align-items:center; gap:12px; padding:12px 14px; background:#fff; border:1.5px solid var(--line); border-radius:16px; color:var(--ink); text-decoration:none; margin-bottom:12px }
+.res-guide-ic { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:#F2B53A; color:#1F1D1A }
+.res-guide-tx { flex:1; display:flex; flex-direction:column } .res-guide-tx small { font-size:12px; font-weight:600; color:var(--quiet) } .res-guide-tx strong { font-size:15px }
+.res-chev { flex:none; color:var(--quiet) } [dir=rtl] .res-chev,[dir=rtl] .res-back svg { transform:scaleX(-1) }
+.res-card-pending { border-style:dashed; background:transparent }
+.res-pend-top { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.res-badge { font-size:12px; font-weight:700; color:#6b4a00; background:#FBEBC4; border-radius:6px; padding:2px 8px }
+.res-reviewed { margin-top:18px; font-size:12px; color:var(--quiet) }
+.res-row span { flex:1; font-size:18px; font-weight:700 }
+.res-sub { color:var(--quiet); font-size:14px; margin-top:4px }
+.res-tabbar { position:fixed; inset:auto 0 0 0; z-index:50; display:grid; grid-template-columns:repeat(4,1fr); background:#fff; border-top:1.5px solid var(--line); padding:6px 8px max(8px,env(safe-area-inset-bottom)); max-width:none }
+.res-tab { display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; background:none; border:0; color:var(--quiet); font-size:12px; font-weight:600; cursor:pointer }
+@media (min-width:700px){ .res-tabbar { max-width:480px; inset-inline:calc(50% - 240px) } }

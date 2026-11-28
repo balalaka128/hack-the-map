@@ -1,8 +1,10 @@
 // Home screen (designer's App-Inicio and App-Inicio-Desplegable): the family question, a 112 banner and one tile per service.
 // Built with DOM calls; the only innerHTML is static markup made from code constants (icons).
 import { config, type Category, type Language } from './config';
+import { themeButton } from './theme';
 import { glyphTile } from './icons';
 import { staffLink } from './staff-link';
+import { groupsView, missCard } from './home-groups';
 
 export interface HomeOptions {
   host: HTMLElement;
@@ -10,7 +12,7 @@ export interface HomeOptions {
   getLanguage: () => Language;
   languages: Language[];
   langNames: Record<Language, string>;
-  onPick: (categoryKey: string) => void;
+  onPick: (categoryKey: string, flag?: string) => void;
   onAll: () => void;
   onLanguage: (language: Language) => void;
   /** 'grid' = App-Inicio (tiles), 'list' = App-Inicio-Desplegable (dropdown). */
@@ -78,10 +80,8 @@ export function createHome(o: HomeOptions) {
 
   function renderGrid(main: HTMLElement) {
     const nav = document.createElement('nav'); nav.className = 'home-grid'; nav.setAttribute('aria-label', t('homeNeed'));
-    for (const c of list) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'home-tile'; b.dataset.key = c.key;
-      const x = tile(c); b.append(x.span, x.label); b.onclick = () => o.onPick(c.key); nav.append(b);
-    }
+    nav.removeAttribute('aria-label'); nav.className = 'home-grid home-groups';
+    nav.append(groupsView({ t, getLanguage: o.getLanguage, list, onPick: o.onPick, rerender: render }));
     const all = document.createElement('button'); all.type = 'button'; all.className = 'home-tile home-all';
     const ic = document.createElement('span'); ic.className = 'home-tile-icon'; ic.innerHTML = uiSvg('grid', 44, 'ui home-all-svg');
     const lb = document.createElement('span'); lb.className = 'home-tile-label'; lb.textContent = t('homeAll');
@@ -128,13 +128,14 @@ export function createHome(o: HomeOptions) {
     const main = document.createElement('div'); main.className = 'home-main';
     const head = document.createElement('header'); head.className = 'home-head';
     const logo = document.createElement('img'); logo.className = 'home-logo'; logo.src = '/arrels-logo.png'; logo.alt = 'Arrels Fundació'; logo.height = 46;
-    head.append(logo, pill);
+    head.append(logo, pill, themeButton());
     const intro = document.createElement('div'); intro.className = 'home-intro';
     const h1 = document.createElement('h1'); h1.textContent = t('homeTitle');
     const p = document.createElement('p'); p.textContent = t(variant === 'list' ? 'homeSubList' : 'homeSub');
     intro.append(h1, p);
     const body = document.createElement('div'); body.className = 'home-body';
     if (variant === 'list') renderList(body); else renderGrid(body);
+    body.append(missCard(t));
     // Desktop: intro and 112 on the left, choices on the right. Mobile: stacked in the designer's order (intro, 112, choices; list variant: intro, choices, 112).
     main.append(head, intro, emergency(), body, staffLink(t));
     if (o.extra) body.before(o.extra());
