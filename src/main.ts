@@ -449,3 +449,4 @@ void loadPoints();
 if('serviceWorker' in navigator&&import.meta.env.PROD){
  navigator.serviceWorker.register('/sw.js').catch(()=>notify('offlinePending'));
 }
+if(new URLSearchParams(window.location.search).has('voids'))void import('./voids-view').then(m=>m.openVoids());
