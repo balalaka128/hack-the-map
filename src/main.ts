@@ -183,8 +183,8 @@ function render(timeOnly=false){
   drawPins(matching,p=>state(p).open);
   return;
  }
- {const m=shown.filter(p=>pinnedSet.has(p)).length,n=shown.length-m;$('count').textContent=m?t('countMatch',{n,m}):activeCount(fx)?t('countAll',{n}):t('count',{n});updateFilterUi();} // lane-d$('list').replaceChildren();
- if(!shown.length)$('list').append(node('p',t('empty'),'empty'));
+ {const m=shown.filter(p=>pinnedSet.has(p)).length,n=shown.length-m;$('count').textContent=m?t('countMatch',{n,m}):activeCount(fx)?t('countAll',{n}):t('count',{n});updateFilterUi();}$('list').replaceChildren();
+ if(!shown.length||shown.every(p=>pinnedSet.has(p)))$('list').append(node('p',t('empty'),'empty')); // lane-d: pinned social services still follow
  for(const p of shown.slice(0,limit)){
   const b=node('button','','place-row');const c=categoryForPlace(p);b.style.setProperty('--family',familyForPlace(p).color);
   const top=node('span','','row-category');top.append(shapeBadge(c),node('span',categoryName(p)));b.append(top,node('strong',p.properties.name),node('span',p.properties.address,'address'));
