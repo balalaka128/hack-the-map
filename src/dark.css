@@ -331,3 +331,9 @@ html[data-theme=dark] .f-reset{color:#F08A63}
 html[data-theme=dark] header img[src*=logo]{filter:brightness(0) invert(1)}
 html[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 html[data-theme=dark] .leaflet-container{background:#1a1a1a}
+/* Hoja (first-days sheet): its own colour variables, so flip them here */
+html[data-theme=dark] .sheet-screen{--ink:#F3EFEA;--quiet:#B8B0A6;--line:#38342F;--cream:#1D1A17;--paper-rule:#38342F}
+html[data-theme=dark] .sheet-screen .sheet-appointment,html[data-theme=dark] .sheet-screen .sheet-phone a,html[data-theme=dark] .sheet-screen .sheet-toast,html[data-theme=dark] .sheet-screen .sheet-gaps a,html[data-theme=dark] .sheet-screen .relative-day{color:#F2906A}
+html[data-theme=dark] .sheet-screen .relative-day,html[data-theme=dark] .sheet-screen .daily-windows{background:#2B1B16}
+html[data-theme=dark] .sheet-screen .sheet-address,html[data-theme=dark] .sheet-screen .closed-day,html[data-theme=dark] .sheet-screen .sheet-access{color:#D8D1C8}
+html[data-theme=dark] .sheet-screen .sheet-modes .sheet-choice[aria-pressed=true]{background:#2A2622;color:#F3EFEA}
