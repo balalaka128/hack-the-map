@@ -47,12 +47,6 @@ Two sources: the Arrels street guide, and Barcelona city council open data (soci
 
 Hack the Map was built in one day at the Hack the Map hackathon in Barcelona on 28 November 2026, on a challenge set by Arrels Fundació. It won 2nd place, one point behind first.
 
-## Who made it
-
-I built Hack the Map: the research, the idea, the data, the design, the code, the staff panel and the pitch.
-
-The place data comes from Arrels Fundació and Barcelona open data.
-
 ## Run it
 
 ```bash
